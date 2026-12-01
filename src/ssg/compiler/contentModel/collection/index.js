@@ -111,7 +111,12 @@ class Collection extends ContentModelEntryNode {
 
     const contentType = this.settings.contentTypes
       .filter(ct => ct.model === 'collection')
-      .find(ct => ct.collectionAlias === collectionFSName)
+      .find(ct => {
+        return (
+          ct.name === this.contentType ||
+          ct.collectionAlias === collectionFSName
+        )
+      })
 
     return {
       ...(contentType || {}),
