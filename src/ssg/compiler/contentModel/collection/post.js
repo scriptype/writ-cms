@@ -30,11 +30,11 @@ class Post extends ContentModelEntryNode {
     }
   }
 
-  constructor(fsNode, context, schema, settings = defaultSettings) {
-    super(fsNode, context, schema, settings)
+  constructor(fsNode, context, parentSchema, settings = defaultSettings) {
+    super(fsNode, context, parentSchema, settings)
 
-    this.contentType = this.contentType || schema.entryContentType
-    this.__schema__ = this.getSchema(schema)
+    this.contentType = this.contentType || parentSchema.entryContentType
+    this.__schema__ = this.getSchema(parentSchema)
 
     this.contextKey = 'post'
     this.subtreeConfig = this.getSubtreeConfig()

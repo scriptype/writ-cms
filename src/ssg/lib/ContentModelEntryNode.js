@@ -5,8 +5,8 @@ const { addLinkBack, serializeLinks, resolveLinks } = require('./linking')
 const ContentModelNode = require('./ContentModelNode')
 
 class ContentModelEntryNode extends ContentModelNode {
-  constructor(fsNode, context, schema, settings = {}) {
-    super(fsNode, context, schema, settings)
+  constructor(fsNode, context, parentSchema, settings = {}) {
+    super(fsNode, context, parentSchema, settings)
 
     this.__links = []
     this.indexFile = this.getIndexFile()

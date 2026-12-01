@@ -1,8 +1,8 @@
 class ContentModelNode {
-  constructor(fsNode, context, schema, settings = {}) {
+  constructor(fsNode, context, parentSchema, settings = {}) {
     this.fsNode = fsNode
     this.context = context
-    this.__parentSchema__ = schema
+    this.__parentSchema__ = parentSchema
     this.settings = settings
     this.title = this.fsNode.name
     this.date = new Date(this.fsNode.stats?.birthtime || Date.now())
