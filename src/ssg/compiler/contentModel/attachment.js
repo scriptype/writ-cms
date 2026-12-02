@@ -5,8 +5,8 @@ class Attachment extends ContentModelResourceNode {
     return attachment
   }
 
-  constructor(fsNode, context, schema, settings) {
-    super(fsNode, context, schema, settings)
+  constructor(fsNode, context, parentSchema, settings) {
+    super(fsNode, context, parentSchema, settings)
   }
 
   render(renderer) {

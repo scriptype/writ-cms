@@ -5,8 +5,8 @@ const ContentModelNode = require('./ContentModelNode')
 const { addLinkBack, serializeLinks, resolveLinks } = require('./linking')
 
 class ContentModelResourceNode extends ContentModelNode {
-  constructor(fsNode, context, schema, settings = {}) {
-    super(fsNode, context, schema, settings)
+  constructor(fsNode, context, parentSchema, settings = {}) {
+    super(fsNode, context, parentSchema, settings)
     this.slug = this.title
     this.fileType = this.fsNode.fileType
     this.fileSize = this.fsNode.stats.size

@@ -129,6 +129,7 @@ class ContentModel extends ContentModelEntryNode {
       schema: {},
       settings: {
         mode: this.settings.mode,
+        contentTypes: this.contentTypes,
         pagesDirectory: this.settings.pagesDirectory
       }
     }, {
@@ -141,6 +142,7 @@ class ContentModel extends ContentModelEntryNode {
       schema: {},
       settings: {
         mode: this.settings.mode,
+        contentTypes: this.contentTypes,
         pagesDirectory: this.settings.pagesDirectory,
         assetsDirectory: this.settings.assetsDirectory,
         debug: this.settings.debug

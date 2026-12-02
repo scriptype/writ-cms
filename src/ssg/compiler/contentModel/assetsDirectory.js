@@ -15,8 +15,8 @@ class AssetsDirectory extends ContentModelEntryNode {
     }
   }
 
-  constructor(fsNode, context, schema, settings) {
-    super(fsNode, context, schema, settings)
+  constructor(fsNode, context, parentSchema, settings) {
+    super(fsNode, context, parentSchema, settings)
     this.subtreeConfig = this.getSubtreeConfig()
     this.subtree = this.parseSubtree({
       assets: []
