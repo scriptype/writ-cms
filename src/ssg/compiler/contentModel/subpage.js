@@ -36,13 +36,10 @@ class Subpage extends ContentModelEntryNode {
     ) || this.fsNode
   }
 
-  getSchema(parentSchema) {
-    const contentType = this.settings.contentTypes.find(ct => {
-      return ct.model === 'page' && (
-        ct.name === this.contentType ||
-        ct.name === parentSchema.entryContentType
-      )
-    })
+  getSchema() {
+    const contentType = this.settings.contentTypes.find(ct => (
+      ct.model === 'page' && ct.name === this.contentType
+    ))
 
     return {
       ...(contentType || {}),
