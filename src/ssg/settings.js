@@ -61,6 +61,10 @@ module.exports = {
     const userSettings = {
       ..._defaultSettings,
       ...settingsJSON,
+      ignorePaths: [
+        ..._defaultSettings.ignorePaths,
+        ...(settingsJSON?.ignorePaths || [])
+      ]
     }
     _settings = _.omit({
       ...userSettings,
