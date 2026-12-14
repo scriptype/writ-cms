@@ -36,7 +36,8 @@ const createSSGModel = (state) => {
       })
       state.startWatcher({
         directory: rootDirectory,
-        stop: watcher.stop
+        stop: watcher.stop,
+        port: watcher.port
       })
       state.setState(result)
       return true

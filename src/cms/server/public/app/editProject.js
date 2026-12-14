@@ -39,10 +39,10 @@ const initToolbar = ({ settings }) => {
 
 const editProject = async ({ ssgOptions }) => {
   console.log('starting watcher', ssgOptions)
-  await api.ssg.watch(ssgOptions)
+  const { port: watcherPort } = await api.ssg.watch(ssgOptions)
   const settings = await api.settings.get()
-  console.log('editProject', { ssgOptions, settings })
-  setIframeSrc()
+  console.log('editProject', { ssgOptions, settings, watcherPort })
+  setIframeSrc(watcherPort)
   initToolbar({ settings })
 
   const contentTypes = await api.contentTypes.get()

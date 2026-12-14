@@ -63,8 +63,9 @@ module.exports = {
         notify: false,
         open: false,
         logLevel: silent ? 'silent' : 'info'
-      }, () => {
+      }, (err, bsInstance) => {
         resolve({
+          port: bsInstance.options.get('port'),
           stop() {
             bs.exit()
             watcher.close()

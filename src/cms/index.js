@@ -13,7 +13,8 @@ const createCMS = (initialState = {}) => {
         directory: undefined,
         isWatching: false,
         skipBuild: false,
-        stop: _=>_
+        stop: _=>_,
+        port: 3000
       },
     }, initialState)
 
@@ -27,6 +28,7 @@ const createCMS = (initialState = {}) => {
       getContentModel: () => state.contentModel,
       getContentTypes: () => state.contentTypes,
       getSSGOptions: () => state.ssgOptions,
+      getWatcherPort: () => state.watcher.port,
       shouldSkipWatcherBuild: () => state.watcher.skipBuild,
 
       skipWatcherBuild: () => {
@@ -50,10 +52,11 @@ const createCMS = (initialState = {}) => {
         state.watcher.directory = undefined
       },
 
-      startWatcher: ({ directory, stop }) => {
+      startWatcher: ({ directory, stop, port }) => {
         state.watcher.directory = directory
         state.watcher.isWatching = true
         state.watcher.stop = stop
+        state.watcher.port = port
       },
 
       setState

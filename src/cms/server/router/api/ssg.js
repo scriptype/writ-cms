@@ -1,6 +1,6 @@
 const express = require('express')
 
-module.exports = express.Router()
+module.exports = (state) => express.Router()
   .post('/build', async (req, res, next) => {
     try {
       await req.api.ssg.build({
@@ -25,7 +25,9 @@ module.exports = express.Router()
         debug: req.body.debug,
         cli: req.body.cli
       })
-      res.sendStatus(200)
+      res.status(200).json({
+        port: state.getWatcherPort()
+      })
     } catch (e) {
       console.log('Error running ssg.watch', e)
       res.status(500).send(e)

@@ -1,8 +1,8 @@
 const query = document.querySelector.bind(document)
 
-const setIframeSrc = () => {
+const setIframeSrc = (port = 3000) => {
   const { hostname } = window.location
-  query('#preview').src = `http://${hostname}:3000`
+  query('#preview').src = `http://${hostname}:${port}`
 }
 
 const createDOMNodeFromHTML = (html) => {
