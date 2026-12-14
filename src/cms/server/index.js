@@ -1,6 +1,7 @@
 const { join } = require('path')
 const express = require('express')
 const bodyParser = require('body-parser')
+const portfinder = require('portfinder')
 const apiRouter = require('./router/api')
 
 const createServer = ({ api, state }) => {
@@ -15,12 +16,19 @@ const createServer = ({ api, state }) => {
       })
       app.use('/api', apiRouter(state))
 
-      return app.listen(port, () => {
-        if (!silent) {
-          console.log('Server has started listening on port:', port)
-        }
-      })
+      portfinder.basePort = port
 
+      return portfinder.getPortPromise()
+        .then(freePort => {
+          return app.listen(freePort, () => {
+            if (!silent) {
+              console.log('Server has started listening on port:', freePort)
+            }
+          })
+        })
+        .catch(err => {
+          console.error('Error finding available port:', err)
+        })
     }
   }
 }
