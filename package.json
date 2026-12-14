@@ -44,7 +44,6 @@
     "mime-types": "^3.0.2",
     "morgan": "^1.11.0",
     "multer": "^2.2.0",
-    "portfinder": "^1.0.38",
     "posthtml": "^0.16.6",
     "posthtml-urls": "^1.0.0",
     "rimraf": "^6.1.3",

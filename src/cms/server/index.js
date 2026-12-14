@@ -1,8 +1,28 @@
 const { join } = require('path')
 const express = require('express')
 const bodyParser = require('body-parser')
-const portfinder = require('portfinder')
 const apiRouter = require('./router/api')
+
+const listenOnAvailablePort = (app, port) => {
+  return new Promise((resolve, reject) => {
+    const server = app.listen(port)
+
+    server.once('listening', () => {
+      resolve(server)
+    })
+
+    server.once('error', error => {
+      if (error.code !== 'EADDRINUSE') {
+        reject(error)
+        return
+      }
+
+      listenOnAvailablePort(app, port + 1)
+        .then(resolve)
+        .catch(reject)
+    })
+  })
+}
 
 const createServer = ({ api, state }) => {
   return {
@@ -16,18 +36,15 @@ const createServer = ({ api, state }) => {
       })
       app.use('/api', apiRouter(state))
 
-      portfinder.basePort = port
+        return listenOnAvailablePort(app, port).then(server => {
+          if (!silent) {
+            console.log(
+              'Server has started listening on port:',
+              server.address().port
+            )
+          }
 
-      return portfinder.getPortPromise()
-        .then(freePort => {
-          return app.listen(freePort, () => {
-            if (!silent) {
-              console.log('Server has started listening on port:', freePort)
-            }
-          })
-        })
-        .catch(err => {
-          console.error('Error finding available port:', err)
+          return server
         })
     }
   }
