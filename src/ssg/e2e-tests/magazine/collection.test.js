@@ -9,7 +9,6 @@
  *   - Facet browse pages are rendered correctly
  */
 
-const { tmpdir } = require('os')
 const { join } = require('path')
 const { mkdir, rm, readFile, cp, stat } = require('fs/promises')
 const test = require('tape')
@@ -24,12 +23,13 @@ const {
   getFacetValueTitle,
   flattenPostsFromCategories
 } = require('./helpers')
+const { createUniqueTestDirectory } = require('../helpers')
 
 const fixturesDirectory = join(__dirname, 'fixtures', 'fs')
 
 test('E2E Magazine - Collection Pages', async t => {
 
-  const testDir = join(tmpdir(), 'e2e-magazine-collections-build')
+  const testDir = await createUniqueTestDirectory('e2e-magazine-collections-build')
   const rootDirectory = testDir
   const exportDirectory = 'docs'
 

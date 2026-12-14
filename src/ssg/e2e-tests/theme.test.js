@@ -1,15 +1,15 @@
-const { tmpdir } = require('os')
 const { join } = require('path')
 const test = require('tape')
 const writ = require('..')
 const { atomicFS } = require('../lib/fileSystemHelpers')
+const { createUniqueTestDirectory } = require('./helpers')
 
 test('Theme', t => {
 
   t.test('Deleting theme folder will result in a fresh theme folder', async t => {
     t.plan(8)
 
-    const testDir = join(tmpdir(), 'theme-deleted')
+    const testDir = await createUniqueTestDirectory('theme-deleted')
     const rootDirectory = testDir
     const exportDirectory = 'docs'
     const themeDirectory = 'theme'
@@ -84,7 +84,7 @@ test('Theme', t => {
   t.test('Deleting theme/assets will not re-create theme/assets folder', async t => {
     t.plan(8)
 
-    const testDir = join(tmpdir(), 'theme-assets-deleted')
+    const testDir = await createUniqueTestDirectory('theme-assets-deleted')
     const rootDirectory = testDir
     const exportDirectory = 'docs'
     const themeDirectory = 'theme'
@@ -161,7 +161,7 @@ test('Theme', t => {
   t.test('Deleting theme/templates means they are gone. No refreshing it.', async t => {
     t.plan(8)
 
-    const testDir = join(tmpdir(), 'theme-templates-deleted')
+    const testDir = await createUniqueTestDirectory('theme-templates-deleted')
     const rootDirectory = testDir
     const exportDirectory = 'docs'
     const themeDirectory = 'theme'
@@ -240,7 +240,7 @@ test('Theme', t => {
   t.test('"refreshTheme: true" will recreate theme folder', async t => {
     t.plan(1)
 
-    const testDir = join(tmpdir(), 'theme-refresh')
+    const testDir = await createUniqueTestDirectory('theme-refresh')
     const rootDirectory = testDir
     const exportDirectory = 'docs'
     const themeDirectory = 'theme'
@@ -274,7 +274,7 @@ test('Theme', t => {
   t.test('theme/keep will protect things against "refreshTheme: true"', async t => {
     t.plan(3)
 
-    const testDir = join(tmpdir(), 'theme-keep')
+    const testDir = await createUniqueTestDirectory('theme-keep')
     const rootDirectory = testDir
     const exportDirectory = 'docs'
     const themeDirectory = 'theme'
@@ -327,7 +327,7 @@ test('Theme', t => {
   t.test('theme/keep will recursively override custom theme paths', async t => {
     t.plan(3)
 
-    const testDir = join(tmpdir(), 'theme-keep-override')
+    const testDir = await createUniqueTestDirectory('theme-keep-override')
     const rootDirectory = testDir
     const themeDirectory = 'theme'
 
@@ -387,7 +387,7 @@ test('Theme', t => {
   t.test('theme/keep respects deep nesting without replacing parent folders', async t => {
     t.plan(2)
 
-    const testDir = join(tmpdir(), 'theme-keep-deep-nesting')
+    const testDir = await createUniqueTestDirectory('theme-keep-deep-nesting')
     const rootDirectory = testDir
     const themeDirectory = 'theme'
 
@@ -445,7 +445,7 @@ test('Theme', t => {
   t.test('when keep has a file where theme has a directory with the same name', async t => {
     t.plan(1)
 
-    const testDir = join(tmpdir(), 'theme-keep-file-dir-collision')
+    const testDir = await createUniqueTestDirectory('theme-keep-file-dir-collision')
     const rootDirectory = testDir
     const themeDirectory = 'theme'
 

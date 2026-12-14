@@ -9,7 +9,6 @@
  *   - Subpages ("Pages" section) are discovered and linked
  */
 
-const { tmpdir } = require('os')
 const { join } = require('path')
 const { mkdir, rm, readFile, cp, readdir } = require('fs/promises')
 const test = require('tape')
@@ -17,12 +16,13 @@ const { load } = require('cheerio')
 const writ = require('../..')
 const { FIXTURE_SETTINGS, FIXTURE_CONTENT_MODEL } = require('./fixtures/model')
 const { FACET_BROWSE_PATH, getUsedFacets, flattenPostsFromCategories } = require('./helpers')
+const { createUniqueTestDirectory } = require('../helpers')
 
 const fixturesDirectory = join(__dirname, 'fixtures', 'fs')
 
 test('E2E Magazine - Homepage', async t => {
 
-  const testDir = join(tmpdir(), 'e2e-magazine-homepage-build')
+  const testDir = await createUniqueTestDirectory('e2e-magazine-homepage-build')
   const rootDirectory = testDir
   const exportDirectory = 'docs'
   let indexHtmlContent

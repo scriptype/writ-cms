@@ -1,9 +1,14 @@
 const { resolve, join, dirname } = require('path')
-const { mkdir, writeFile, rmdir } = require('fs/promises')
+const { randomUUID } = require('crypto')
+const { mkdir, writeFile, mkdtemp } = require('fs/promises')
 const { rm } = require('fs/promises')
 const { tmpdir } = require('os')
 const test = require('tape')
 const FileSystemParser = require('../lib/FileSystemParser')
+
+const createUniqueTestDirectory = prefix => {
+  return mkdtemp(join(tmpdir(), `${prefix}-${randomUUID()}-`))
+}
 
 const createMockLogger = () => ({
   debug: () => {}
@@ -136,7 +141,7 @@ test('FileSystemParser.contentRoot', t => {
 
   t.test('returns contentRoot when it exists', async t => {
     t.plan(1)
-    const testDir = join(tmpdir(), 'fsp-test-contentRoot-existing')
+    const testDir = await createUniqueTestDirectory('fsp-test-contentRoot-existing')
     const contentDir = 'content'
     const fullPath = join(testDir, contentDir)
 
@@ -158,7 +163,7 @@ test('FileSystemParser.contentRoot', t => {
 
   t.test('returns rootDirectory when contentRoot does not exist', async t => {
     t.plan(1)
-    const testDir = join(tmpdir(), 'fsp-test-contentRoot-missing')
+    const testDir = await createUniqueTestDirectory('fsp-test-contentRoot-missing')
 
     try {
       await mkdir(testDir, { recursive: true })
@@ -197,7 +202,7 @@ test('FileSystemParser.contentRoot error handling', t => {
 
 test('FileSystemParser instance - shouldIncludePath', t => {
   const parser = new FileSystemParser({
-    rootDirectory: join(tmpdir(), 'test'),
+    rootDirectory: join(tmpdir(), `fsp-test-root-${randomUUID()}`),
     contentDirectory: 'content',
     IGNORE_PATHS_REG_EXP: /node_modules/
   }, createMockLogger())
@@ -236,7 +241,7 @@ test('FileSystemParser instance - parse with directory structure', t => {
   t.test('parses directory structure correctly', async t => {
     t.plan(6)
 
-    const testDir = join(tmpdir(), 'fsp-test-parse')
+    const testDir = await createUniqueTestDirectory('fsp-test-parse')
     const contentDir = join(testDir, 'content')
 
     try {
@@ -307,7 +312,7 @@ test('FileSystemParser instance - parse respects filters', t => {
   t.test('excludes hidden and ignored files during parse', async t => {
     t.plan(1)
 
-    const testDir = join(tmpdir(), 'fsp-test-parse-filters')
+    const testDir = await createUniqueTestDirectory('fsp-test-parse-filters')
     const contentDir = join(testDir, 'content')
 
     try {
@@ -344,7 +349,7 @@ test('FileSystemParser instance - text file content loading', t => {
   t.test('loads content for text files but not binary files', async t => {
     t.plan(2)
 
-    const testDir = join(tmpdir(), 'fsp-test-text-content')
+    const testDir = await createUniqueTestDirectory('fsp-test-text-content')
     const contentDir = join(testDir, 'content')
 
     try {

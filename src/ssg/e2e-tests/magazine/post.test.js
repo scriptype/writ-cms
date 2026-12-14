@@ -7,13 +7,13 @@
  *   - Previous/next post links appear for posts in top-level categories
  */
 
-const { tmpdir } = require('os')
 const { join } = require('path')
 const { mkdir, rm, readFile, cp, stat } = require('fs/promises')
 const test = require('tape')
 const { load } = require('cheerio')
 const writ = require('../..')
 const { FIXTURE_CONTENT_MODEL } = require('./fixtures/model')
+const { createUniqueTestDirectory } = require('../helpers')
 const { flattenAllPosts } = require('./helpers')
 
 const fixturesDirectory = join(__dirname, 'fixtures', 'fs')
@@ -38,7 +38,7 @@ const resolvePostPath = async (rootDir, exportDir, permalink) => {
 
 test('E2E Magazine - Post Pages', async t => {
 
-  const testDir = join(tmpdir(), 'e2e-magazine-posts-build')
+  const testDir = await createUniqueTestDirectory('e2e-magazine-posts-build')
   const rootDirectory = testDir
   const exportDirectory = 'docs'
 

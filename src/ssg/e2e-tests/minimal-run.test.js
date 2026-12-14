@@ -1,15 +1,15 @@
-const { tmpdir } = require('os')
 const { join } = require('path')
 const { atomicFS } = require('../lib/fileSystemHelpers')
 const test = require('tape')
 const writ = require('..')
+const { createUniqueTestDirectory } = require('./helpers')
 
 test('Minimal run', t => {
 
   t.test('Build in empty directory', async t => {
     t.plan(8)
 
-    const testDir = join(tmpdir(), 'minimal-run-empty-directory')
+    const testDir = await createUniqueTestDirectory('minimal-run-empty-directory')
     const rootDirectory = testDir
     const exportDirectory = 'docs'
     const themeDirectory = 'theme'
@@ -78,7 +78,7 @@ test('Minimal run', t => {
   t.test('Build with a single txt file', async t => {
     t.plan(2)
 
-    const testDir = join(tmpdir(), 'minimal-run-single-file')
+    const testDir = await createUniqueTestDirectory('minimal-run-single-file')
     const rootDirectory = testDir
     const exportDirectory = 'docs'
 
@@ -122,7 +122,7 @@ test('Minimal run', t => {
   t.test('Rebuild after deleting a file', async t => {
     t.plan(1)
 
-    const testDir = join(tmpdir(), 'minimal-run-deleted-file')
+    const testDir = await createUniqueTestDirectory('minimal-run-deleted-file')
     const rootDirectory = testDir
     const exportDirectory = 'docs'
 
