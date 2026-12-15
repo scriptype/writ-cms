@@ -12,7 +12,7 @@
     "tape": "tape \"src/**/*.spec.js\" \"src/ssg/e2e-tests/**/*.test.js\" | tap-nyan",
     "tape:ci": "tape \"src/**/*.spec.js\" \"src/ssg/e2e-tests/**/*.test.js\" | tap-spec",
     "test": "nyc --reporter=text-summary npm run tape",
-    "test:ci": "nyc --reporter=lcov --temp-directory \"${NYC_TEMP_DIRECTORY:-.nyc_output}\" --report-dir \"${NYC_REPORT_DIR:-coverage}\" npm run tape:ci",
+    "test:ci": "nyc --reporter=lcov npm run tape:ci",
     "test:watch": "nodemon --watch src --ext js,hbs --exec npm run tape"
   },
   "nyc": {
