@@ -16,7 +16,15 @@ const Assets = require('./assets')
 const Preview = require('./preview')
 const Watcher = require('./watcher')
 
-const build = async ({ mode = 'build', rootDirectory, refreshTheme, debug, cli }) => {
+let buildPromise = Promise.resolve()
+
+const runBuild = async ({
+  mode = 'build',
+  rootDirectory,
+  refreshTheme,
+  debug,
+  cli
+}) => {
   Debug.init(debug)
   Debug.timeStart('> total')
   await Settings.init({
@@ -86,6 +94,13 @@ const build = async ({ mode = 'build', rootDirectory, refreshTheme, debug, cli }
   }
 }
 
+// In a concurrency scenario, we want to ensure that builds don't interfere.
+const build = async buildOptions => {
+  const nextBuild = buildPromise.then(() => runBuild(buildOptions))
+  buildPromise = nextBuild.catch(() => {})
+  return nextBuild
+}
+
 const watch = async ({
   mode = 'start',
   rootDirectory,
@@ -123,8 +138,8 @@ const watch = async ({
     }
   }
 
-  const watcher = await Watcher.init(watcherOptions)
   const result = await build(buildOptions)
+  const watcher = await Watcher.init(watcherOptions)
 
   return {
     result,
