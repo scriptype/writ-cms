@@ -234,7 +234,6 @@ test('Theme / Deleting theme/templates means they are gone. No refreshing it.', 
     }
   })
 
-  /*
 test('Theme / "refreshTheme: true" will recreate theme folder', async t => {
     t.plan(1)
 
@@ -481,4 +480,3 @@ test('Theme / when keep has a file where theme has a directory with the same nam
       await atomicFS.rm(testDir)
     }
   })
-  */
