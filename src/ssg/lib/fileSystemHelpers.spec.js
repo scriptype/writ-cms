@@ -1,4 +1,4 @@
-const test = require('tape')
+const test = require('ava')
 const fs = require('fs/promises')
 const path = require('path')
 const os = require('os')
@@ -17,7 +17,7 @@ test('readFileContent reads utf-8 file content', async (t) => {
 
   const content = await readFileContent(filePath)
 
-  t.equal(
+  t.is(
     content,
     'hello world',
     'reads file with utf-8 encoding'
@@ -31,7 +31,7 @@ test('readFileContent rejects on missing file', async (t) => {
     await readFileContent('/nonexistent/file.txt')
     t.fail('should have thrown error')
   } catch (error) {
-    t.ok(
+    t.truthy(
       error.code === 'ENOENT',
       'throws ENOENT error for missing file'
     )
@@ -46,7 +46,7 @@ test('readFileContent handles empty file', async (t) => {
 
   const content = await readFileContent(filePath)
 
-  t.equal(
+  t.is(
     content,
     '',
     'reads empty file as empty string'
@@ -143,7 +143,7 @@ test('isDirectory returns true for directory', async (t) => {
 
   const result = await isDirectory(tempDir)
 
-  t.ok(
+  t.truthy(
     result,
     'returns true for existing directory'
   )
@@ -159,7 +159,7 @@ test('isDirectory returns false for file', async (t) => {
 
   const result = await isDirectory(filePath)
 
-  t.notOk(
+  t.falsy(
     result,
     'returns false for file'
   )
@@ -170,7 +170,7 @@ test('isDirectory returns false for file', async (t) => {
 test('isDirectory returns false for nonexistent path', async (t) => {
   const result = await isDirectory('/nonexistent/path')
 
-  t.notOk(
+  t.falsy(
     result,
     'returns false for missing path'
   )
@@ -186,7 +186,7 @@ test('isDirectory returns false for symlink (lstat does not follow links)', asyn
 
   const result = await isDirectory(symlink)
 
-  t.notOk(
+  t.falsy(
     result,
     'returns false for symlink (lstat checks link itself, not target)'
   )
@@ -204,7 +204,7 @@ test('atomicReplace builds in temp location then swaps', async (t) => {
 
   const content = await fs.readFile(path.join(targetPath, 'file.txt'), 'utf-8')
 
-  t.equal(
+  t.is(
     content,
     'content',
     'file was created in target directory'
@@ -227,12 +227,12 @@ test('atomicReplace replaces existing directory', async (t) => {
   const exists = await fs.stat(path.join(targetPath, 'new.txt'))
   const oldExists = await fs.stat(path.join(targetPath, 'old.txt')).catch(() => null)
 
-  t.ok(
+  t.truthy(
     exists.isFile(),
     'new file exists in target'
   )
 
-  t.notOk(
+  t.falsy(
     oldExists,
     'old file was deleted'
   )
@@ -250,7 +250,7 @@ test('atomicReplace cleans up temp on build function error', async (t) => {
     })
     t.fail('should have thrown error')
   } catch (error) {
-    t.equal(
+    t.is(
       error.message,
       'build failed',
       'error is propagated'
@@ -259,7 +259,7 @@ test('atomicReplace cleans up temp on build function error', async (t) => {
 
   const targetExists = await fs.stat(targetPath).catch(() => null)
 
-  t.notOk(
+  t.falsy(
     targetExists,
     'target directory not created on failure'
   )
@@ -282,7 +282,7 @@ test('atomicReplace works with nested directories', async (t) => {
     'utf-8'
   )
 
-  t.equal(
+  t.is(
     content,
     'nested',
     'nested structure preserved'

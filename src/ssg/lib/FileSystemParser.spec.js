@@ -3,7 +3,7 @@ const { randomUUID } = require('crypto')
 const { mkdir, writeFile, mkdtemp } = require('fs/promises')
 const { rm } = require('fs/promises')
 const { tmpdir } = require('os')
-const test = require('tape')
+const test = require('ava')
 const FileSystemParser = require('../lib/FileSystemParser')
 
 const createUniqueTestDirectory = prefix => {
@@ -14,28 +14,28 @@ const createMockLogger = () => ({
   debug: () => {}
 })
 
-test('FileSystemParser.lookBack', t => {
+test("FileSystemParser.lookBack", t => {
   const path = join('lorem', 'ipsum', 'dolor', 'sit')
 
-  t.equal(
+  t.is(
     FileSystemParser.lookBack(path, 1),
     resolve(join('lorem', 'ipsum', 'dolor')),
     'resolves parent path with depth 1'
   )
 
-  t.equal(
+  t.is(
     FileSystemParser.lookBack(path, 2),
     resolve(join('lorem', 'ipsum')),
     'resolves parent path with depth 2'
   )
 
-  t.equal(
+  t.is(
     FileSystemParser.lookBack(path, 3),
     resolve('lorem'),
     'resolves parent path with depth 3'
   )
 
-  t.equal(
+  t.is(
     FileSystemParser.lookBack(path),
     resolve(join('lorem', 'ipsum', 'dolor')),
     'defaults to depth 1 when depth is undefined'
@@ -43,103 +43,99 @@ test('FileSystemParser.lookBack', t => {
 
   t.throws(
     () => FileSystemParser.lookBack(),
+    undefined,
     'throws error when path is missing'
   )
 
-  t.end()
 })
 
-test('FileSystemParser.isTextFile', t => {
+test("FileSystemParser.isTextFile", t => {
   // Text-based file extensions
-  t.ok(
+  t.truthy(
     FileSystemParser.isTextFile('.txt'),
     'recognizes .txt as text file'
   )
 
-  t.ok(
+  t.truthy(
     FileSystemParser.isTextFile('.md'),
     'recognizes .md as text file'
   )
 
-  t.ok(
+  t.truthy(
     FileSystemParser.isTextFile('.markdown'),
     'recognizes .markdown as text file'
   )
 
-  t.ok(
+  t.truthy(
     FileSystemParser.isTextFile('.hbs'),
     'recognizes .hbs as text file'
   )
 
-  t.ok(
+  t.truthy(
     FileSystemParser.isTextFile('.handlebars'),
     'recognizes .handlebars as text file'
   )
 
-  t.ok(
+  t.truthy(
     FileSystemParser.isTextFile('.html'),
     'recognizes .html as text file'
   )
 
-  t.ok(
+  t.truthy(
     FileSystemParser.isTextFile('.htm'),
     'recognizes .htm as text file'
   )
 
-  t.ok(
+  t.truthy(
     FileSystemParser.isTextFile('.json'),
     'recognizes .json as text file'
   )
 
-  t.ok(
+  t.truthy(
     FileSystemParser.isTextFile('.srt'),
     'recognizes .srt as text file'
   )
 
   // Case-insensitive
-  t.ok(
+  t.truthy(
     FileSystemParser.isTextFile('.MD'),
     'case-insensitive: recognizes .MD'
   )
 
-  t.ok(
+  t.truthy(
     FileSystemParser.isTextFile('.TXT'),
     'case-insensitive: recognizes .TXT'
   )
 
   // Binary files
-  t.notOk(
+  t.falsy(
     FileSystemParser.isTextFile('.pdf'),
     'does not recognize .pdf as text file'
   )
 
-  t.notOk(
+  t.falsy(
     FileSystemParser.isTextFile('.jpg'),
     'does not recognize .jpg as text file'
   )
 
-  t.notOk(
+  t.falsy(
     FileSystemParser.isTextFile('.png'),
     'does not recognize .png as text file'
   )
 
-  t.notOk(
+  t.falsy(
     FileSystemParser.isTextFile('.zip'),
     'does not recognize .zip as text file'
   )
 
-  t.notOk(
+  t.falsy(
     FileSystemParser.isTextFile(''),
     'does not recognize empty extension'
   )
 
-  t.end()
 })
 
-test('FileSystemParser.contentRoot', t => {
-  t.plan(2)
-
-  t.test('returns contentRoot when it exists', async t => {
+test("FileSystemParser.contentRoot / returns contentRoot when it exists", async t => {
     t.plan(1)
     const testDir = await createUniqueTestDirectory('fsp-test-contentRoot-existing')
     const contentDir = 'content'
@@ -151,7 +147,7 @@ test('FileSystemParser.contentRoot', t => {
 
       const result = await FileSystemParser.contentRoot(testDir, contentDir)
 
-      t.equal(
+      t.is(
         result,
         join(testDir, contentDir),
         'returns full path when contentDirectory exists'
@@ -161,7 +157,7 @@ test('FileSystemParser.contentRoot', t => {
     }
   })
 
-  t.test('returns rootDirectory when contentRoot does not exist', async t => {
+test("FileSystemParser.contentRoot / returns rootDirectory when contentRoot does not exist", async t => {
     t.plan(1)
     const testDir = await createUniqueTestDirectory('fsp-test-contentRoot-missing')
 
@@ -170,7 +166,7 @@ test('FileSystemParser.contentRoot', t => {
 
       const result = await FileSystemParser.contentRoot(testDir, 'nonexistent')
 
-      t.equal(
+      t.is(
         result,
         testDir,
         'returns rootDirectory when contentDirectory does not exist'
@@ -179,66 +175,57 @@ test('FileSystemParser.contentRoot', t => {
       await rm(testDir, { recursive: true, force: true })
     }
   })
-})
 
-test('FileSystemParser.contentRoot error handling', t => {
-  t.plan(1)
-
-  t.test('throws error when rootDirectory is missing', async t => {
+test("FileSystemParser.contentRoot error handling / throws error when rootDirectory is missing", async t => {
     t.plan(1)
 
     try {
       await FileSystemParser.contentRoot(null, 'content')
       t.fail('should have thrown an error')
     } catch (error) {
-      t.match(
+      t.regex(
         error.message,
         /rootDirectory is a required parameter/,
         'throws error with descriptive message'
       )
     }
   })
-})
 
-test('FileSystemParser instance - shouldIncludePath', t => {
+test("FileSystemParser instance - shouldIncludePath", t => {
   const parser = new FileSystemParser({
     rootDirectory: join(tmpdir(), `fsp-test-root-${randomUUID()}`),
     contentDirectory: 'content',
     IGNORE_PATHS_REG_EXP: /node_modules/
   }, createMockLogger())
 
-  t.ok(
+  t.truthy(
     parser.shouldIncludePath('readme.md'),
     'includes regular files'
   )
 
-  t.notOk(
+  t.falsy(
     parser.shouldIncludePath('_draft.md'),
     'excludes paths starting with underscore'
   )
 
-  t.notOk(
+  t.falsy(
     parser.shouldIncludePath('.hidden'),
     'excludes paths starting with dot'
   )
 
-  t.notOk(
+  t.falsy(
     parser.shouldIncludePath('node_modules'),
     'excludes paths matching ignorePattern'
   )
 
-  t.ok(
+  t.truthy(
     parser.shouldIncludePath('normalFolder'),
     'includes normal folder names'
   )
 
-  t.end()
 })
 
-test('FileSystemParser instance - parse with directory structure', t => {
-  t.plan(1)
-
-  t.test('parses directory structure correctly', async t => {
+test("FileSystemParser instance - parse with directory structure / parses directory structure correctly", async t => {
     t.plan(6)
 
     const testDir = await createUniqueTestDirectory('fsp-test-parse')
@@ -265,7 +252,7 @@ test('FileSystemParser instance - parse with directory structure', t => {
 
       const result = await parser.parse()
 
-      t.ok(
+      t.truthy(
         Array.isArray(result),
         'parse returns array'
       )
@@ -273,17 +260,17 @@ test('FileSystemParser instance - parse with directory structure', t => {
       // Verify structure contains expected files
       const fileNames = result.map(item => item.name)
 
-      t.ok(
+      t.truthy(
         fileNames.includes('readme.md'),
         'contains markdown file'
       )
 
-      t.ok(
+      t.truthy(
         fileNames.includes('data.json'),
         'contains json file'
       )
 
-      t.ok(
+      t.truthy(
         fileNames.includes('binary.bin'),
         'contains binary file'
       )
@@ -291,12 +278,12 @@ test('FileSystemParser instance - parse with directory structure', t => {
       // Check for subdirectory
       const subfolder = result.find(item => item.name === 'subfolder')
 
-      t.ok(
-        subfolder,
+      t.truthy(
+        Boolean(subfolder),
         'contains subfolder'
       )
 
-      t.ok(
+      t.truthy(
         subfolder.children.some(item => item.name === 'nested.txt'),
         'subfolder contains nested.txt'
       )
@@ -304,12 +291,8 @@ test('FileSystemParser instance - parse with directory structure', t => {
       await rm(testDir, { recursive: true, force: true })
     }
   })
-})
 
-test('FileSystemParser instance - parse respects filters', t => {
-  t.plan(1)
-
-  t.test('excludes hidden and ignored files during parse', async t => {
+test("FileSystemParser instance - parse respects filters / excludes hidden and ignored files during parse", async t => {
     t.plan(1)
 
     const testDir = await createUniqueTestDirectory('fsp-test-parse-filters')
@@ -333,7 +316,7 @@ test('FileSystemParser instance - parse respects filters', t => {
       const result = await parser.parse()
       const fileNames = result.map(item => item.name)
 
-      t.notOk(
+      t.falsy(
         fileNames.some(name => name.startsWith('_') || name.startsWith('.')),
         'excludes hidden and underscore-prefixed files'
       )
@@ -341,12 +324,8 @@ test('FileSystemParser instance - parse respects filters', t => {
       await rm(testDir, { recursive: true, force: true })
     }
   })
-})
 
-test('FileSystemParser instance - text file content loading', t => {
-  t.plan(1)
-
-  t.test('loads content for text files but not binary files', async t => {
+test("FileSystemParser instance - text file content loading / loads content for text files but not binary files", async t => {
     t.plan(2)
 
     const testDir = await createUniqueTestDirectory('fsp-test-text-content')
@@ -372,12 +351,12 @@ test('FileSystemParser instance - text file content loading', t => {
       const mdFile = result.find(item => item.name === 'article.md')
       const binFile = result.find(item => item.name === 'binary.bin')
 
-      t.ok(
-        mdFile.content,
+      t.truthy(
+        Boolean(mdFile.content),
         'text file contains content property'
       )
 
-      t.notOk(
+      t.falsy(
         binFile.content,
         'binary file does not contain content property'
       )
@@ -385,4 +364,3 @@ test('FileSystemParser instance - text file content loading', t => {
       await rm(testDir, { recursive: true, force: true })
     }
   })
-})

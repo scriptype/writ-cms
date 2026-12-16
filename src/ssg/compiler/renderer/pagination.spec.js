@@ -1,6 +1,6 @@
 const { join } = require('path')
 const { join: joinPosix } = require('path').posix
-const test = require('tape')
+const test = require('ava')
 const { getPageUrl, getAdjacentPageUrl, paginate } = require('../../compiler/renderer/pagination')
 
 const verifyAllPostsReturned = (t, options) => {
@@ -11,7 +11,7 @@ const verifyAllPostsReturned = (t, options) => {
     postsPerPage,
     outputDir,
     render({ outputPath, pageOfPosts, paginationData }) {
-      t.equal(
+      t.is(
         outputPath,
         join(outputDir, 'index.html'),
         `Index page is rendered at the base outputDir when ${description}`
@@ -33,57 +33,56 @@ const verifyAllPostsReturned = (t, options) => {
 }
 
 const casesForGetPageUrl = (t, basePermalink) => {
-  t.equal(
+  t.is(
     getAdjacentPageUrl(basePermalink, 0),
     undefined,
     `${basePermalink} does not have previousPage url`
   )
 
-  t.equal(
+  t.is(
     getAdjacentPageUrl(basePermalink, 0, ['a'], true),
     undefined,
     `${basePermalink} does not have nextPage url if there is no next page`
   )
 
-  t.equal(
+  t.is(
     getAdjacentPageUrl(basePermalink, 0, ['a', 'b'], true),
     joinPosix(basePermalink, '/page/2'),
     `${basePermalink} has correct nextPage url if there is next page`
   )
 
-  t.equal(
+  t.is(
     getAdjacentPageUrl(basePermalink, 1),
     basePermalink,
     `${joinPosix(basePermalink, '/page/2')} has correct previousPage url`
   )
 
-  t.equal(
+  t.is(
     getAdjacentPageUrl(basePermalink, 1, ['a', 'b'], true),
     undefined,
     `${joinPosix(basePermalink, '/page/2')} does not have nextPage url if it is the last page`
   )
 
-  t.equal(
+  t.is(
     getAdjacentPageUrl(basePermalink, 1, ['a', 'b', 'c'], true),
     joinPosix(basePermalink, '/page/3'),
     `${joinPosix(basePermalink, '/page/2')} has correct nextPage url if there is next page`
   )
 }
 
-test('pagination', t => {
-  t.test('pagination.getAdjacentPageUrl (basePermalink: /)', async () => {
+test("pagination.getAdjacentPageUrl (basePermalink: /)", async t => {
     casesForGetPageUrl(t, '/')
   })
 
-  t.test('pagination.getAdjacentPageUrl (basePermalink: /blog)', async () => {
+test("pagination.getAdjacentPageUrl (basePermalink: /blog)", async t => {
     casesForGetPageUrl(t, '/blog')
   })
 
-  t.test('pagination.getAdjacentPageUrl (basePermalink: /blog/writings)', async () => {
+test("pagination.getAdjacentPageUrl (basePermalink: /blog/writings)", async t => {
     casesForGetPageUrl(t, '/blog/writings')
   })
 
-  t.test('pagination.paginate (postsPerPage from settings)', async () => {
+test("pagination.paginate (postsPerPage from settings)", async t => {
     let pageNumber = 0
     const out = join('/', 'some', 'absolute', 'path', 'to', 'lorem')
     paginate({
@@ -93,7 +92,7 @@ test('pagination', t => {
       outputDir: out,
       render({ outputPath, pageOfPosts, paginationData }) {
         if (pageNumber === 0) {
-          t.equal(
+          t.is(
             outputPath,
             join(out, 'index.html'),
             'First page is rendered at the base outputDir'
@@ -121,7 +120,7 @@ test('pagination', t => {
           )
         }
         if (pageNumber === 1) {
-          t.equal(
+          t.is(
             outputPath,
             join(out, 'page', '2', 'index.html'),
             'Second page is rendered at the correct path'
@@ -149,7 +148,7 @@ test('pagination', t => {
           )
         }
         if (pageNumber === 2) {
-          t.equal(
+          t.is(
             outputPath,
             join(out, 'page', '3', 'index.html'),
             'Third page is rendered at the correct path'
@@ -216,7 +215,7 @@ test('pagination', t => {
     })
   })
 
-  t.test('pagination.paginate (explicit postsPerPage)', async () => {
+test("pagination.paginate (explicit postsPerPage)", async t => {
     let pageNumber = 0
     const out = join('/', 'some', 'absolute', 'path', 'to', 'lorem')
 
@@ -227,13 +226,13 @@ test('pagination', t => {
       outputDir: out,
       render({ outputPath, pageOfPosts, paginationData }) {
         if (pageNumber === 0) {
-          t.equal(
+          t.is(
             outputPath,
             join(out, 'index.html'),
             'First page is rendered at the base outputDir'
           )
 
-          t.equal(
+          t.is(
             pageOfPosts.length,
             15,
             'First page gets 15 posts (explicit postsPerPage)'
@@ -246,13 +245,13 @@ test('pagination', t => {
           )
         }
         if (pageNumber === 1) {
-          t.equal(
+          t.is(
             outputPath,
             join(out, 'page', '2', 'index.html'),
             'Second page is rendered at the correct path'
           )
 
-          t.equal(
+          t.is(
             pageOfPosts.length,
             15,
             'Second page gets remaining 15 posts'
@@ -265,4 +264,3 @@ test('pagination', t => {
       }
     })
   })
-})

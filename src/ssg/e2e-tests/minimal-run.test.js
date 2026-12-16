@@ -1,12 +1,10 @@
 const { join } = require('path')
 const { atomicFS } = require('../lib/fileSystemHelpers')
-const test = require('tape')
+const test = require('ava')
 const writ = require('..')
 const { createUniqueTestDirectory } = require('./helpers')
 
-test('Minimal run', t => {
-
-  t.test('Build in empty directory', async t => {
+test("Minimal run / Build in empty directory", async t => {
     t.plan(8)
 
     const testDir = await createUniqueTestDirectory('minimal-run-empty-directory')
@@ -31,42 +29,42 @@ test('Minimal run', t => {
         atomicFS.readdir(join(rootDirectory, themeDirectory))
       ])
 
-      t.ok(
+      t.truthy(
         rootDirectoryContents.includes(exportDirectory),
         'Export directory is created'
       )
 
-      t.ok(
+      t.truthy(
         exportDirectoryContents.includes('index.html'),
         'Export directory has index.html'
       )
 
-      t.ok(
+      t.truthy(
         exportDirectoryContents.includes('assets'),
         'Export directory has assets'
       )
 
-      t.ok(
+      t.truthy(
         rootDirectoryContents.includes(themeDirectory),
         'Theme directory is created'
       )
 
-      t.ok(
+      t.truthy(
         themeDirectoryContents.includes('templates'),
         'Theme directory has templates'
       )
 
-      t.ok(
+      t.truthy(
         themeDirectoryContents.includes('assets'),
         'Theme directory has assets'
       )
 
-      t.ok(
+      t.truthy(
         themeDirectoryContents.includes('style.css'),
         'Theme directory has style.css'
       )
 
-      t.ok(
+      t.truthy(
         themeDirectoryContents.includes('script.js'),
         'Theme directory has script.js'
       )
@@ -75,7 +73,7 @@ test('Minimal run', t => {
     }
   })
 
-  t.test('Build with a single txt file', async t => {
+test("Minimal run / Build with a single txt file", async t => {
     t.plan(2)
 
     const testDir = await createUniqueTestDirectory('minimal-run-single-file')
@@ -104,12 +102,12 @@ test('Minimal run', t => {
         )
       ])
 
-      t.ok(
+      t.truthy(
         exportDirectoryContents.includes('hello.html'),
         'Text file rendered as HTML'
       )
 
-      t.ok(
+      t.truthy(
         testFileContent.match(/<h1 id="title">Title<\/h1>/) &&
         testFileContent.match(/<p>Content here<\/p>/),
         'Text file is parsed as markdown'
@@ -119,7 +117,7 @@ test('Minimal run', t => {
     }
   })
 
-  t.test('Rebuild after deleting a file', async t => {
+test("Minimal run / Rebuild after deleting a file", async t => {
     t.plan(1)
 
     const testDir = await createUniqueTestDirectory('minimal-run-deleted-file')
@@ -145,7 +143,7 @@ test('Minimal run', t => {
 
       const exportDirectoryContents = await atomicFS.readdir(join(rootDirectory, exportDirectory))
 
-      t.false(
+      t.falsy(
         exportDirectoryContents.includes('hello.html'),
         'Deleted file wasnt rendered anymore'
       )
@@ -153,5 +151,3 @@ test('Minimal run', t => {
       await atomicFS.rm(testDir, { recursive: true, force: true })
     }
   })
-
-})

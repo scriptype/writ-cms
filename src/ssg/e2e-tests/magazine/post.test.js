@@ -9,7 +9,7 @@
 
 const { join } = require('path')
 const { mkdir, rm, readFile, cp, stat } = require('fs/promises')
-const test = require('tape')
+const test = require('ava')
 const { load } = require('cheerio')
 const writ = require('../..')
 const { FIXTURE_CONTENT_MODEL } = require('./fixtures/model')
@@ -17,6 +17,10 @@ const { createUniqueTestDirectory } = require('../helpers')
 const { flattenAllPosts } = require('./helpers')
 
 const fixturesDirectory = join(__dirname, 'fixtures', 'fs')
+let testDirectory
+let rootDirectory
+let exportDirectory
+const allPosts = flattenAllPosts(FIXTURE_CONTENT_MODEL)
 
 const resolvePostPath = async (rootDir, exportDir, permalink) => {
   let postFilePath = permalink.replace(/^\//, '')
@@ -36,14 +40,15 @@ const resolvePostPath = async (rootDir, exportDir, permalink) => {
   }
 }
 
-test('E2E Magazine - Post Pages', async t => {
-
-  const testDir = await createUniqueTestDirectory('e2e-magazine-posts-build')
-  const rootDirectory = testDir
-  const exportDirectory = 'docs'
+test.before(async () => {
+  testDirectory = await createUniqueTestDirectory(
+    'e2e-magazine-posts-build'
+  )
+  rootDirectory = testDirectory
+  exportDirectory = 'docs'
 
   try {
-    await mkdir(testDir, { recursive: true })
+    await mkdir(testDirectory, { recursive: true })
     await cp(fixturesDirectory, rootDirectory, { recursive: true })
 
     await writ.build({
@@ -51,13 +56,17 @@ test('E2E Magazine - Post Pages', async t => {
       refreshTheme: true
     })
   } catch (err) {
-    t.fail(`Build magazine test failed: ${err.message}`)
-    return
+    throw new Error(`Build magazine test failed: ${err.message}`)
   }
+})
 
-  const allPosts = flattenAllPosts(FIXTURE_CONTENT_MODEL)
+test.after.always(async () => {
+  if (testDirectory) {
+    await rm(testDirectory, { recursive: true, force: true })
+  }
+})
 
-  t.test('Verify post pages render with correct content and metadata', async t => {
+test("E2E Magazine - Post Pages / Verify post pages render with correct content and metadata", async t => {
     for (const post of allPosts) {
       const postPath = await resolvePostPath(rootDirectory, exportDirectory, post.permalink)
 
@@ -66,7 +75,7 @@ test('E2E Magazine - Post Pages', async t => {
         const $ = load(postHtml)
 
         const siteTitle = $('[data-site-title]').text()
-        t.equal(
+        t.is(
           siteTitle,
           'Web Magazine',
           `${post.permalink} has correct site title`
@@ -75,13 +84,13 @@ test('E2E Magazine - Post Pages', async t => {
         const postTitle = $('[data-title]').text()
 
         if (post.template === 'ReactBadMKay') {
-          t.equal(
+          t.is(
             postTitle,
             `${post.title} mmkaaay?`,
             `${post.permalink} has custom template content in title`
           )
         } else {
-          t.equal(
+          t.is(
             postTitle,
             post.title,
             `${post.permalink} has correct post title`
@@ -91,7 +100,7 @@ test('E2E Magazine - Post Pages', async t => {
         const contentElement = $('[data-content]')
 
         if (post.content) {
-          t.ok(
+          t.truthy(
             contentElement.html().includes(post.content),
             `${post.permalink} renders post content`
           )
@@ -100,13 +109,13 @@ test('E2E Magazine - Post Pages', async t => {
         const excerptElement = $('[data-excerpt]')
 
         if (post.excerpt) {
-          t.match(
+          t.regex(
             excerptElement.html(),
             new RegExp(post.excerpt),
             `${post.permalink} renders post excerpt`
           )
         } else {
-          t.equal(
+          t.is(
             excerptElement.length,
             0,
             `${post.permalink} does not render excerpt element when no excerpt`
@@ -123,7 +132,7 @@ test('E2E Magazine - Post Pages', async t => {
           )
         })
 
-        t.ok(
+        t.truthy(
           collectionLink,
           `${post.permalink} has breadcrumb link to collection`
         )
@@ -136,7 +145,7 @@ test('E2E Magazine - Post Pages', async t => {
           })
         })
 
-        t.ok(
+        t.truthy(
           allCategoryLinksPresent,
           `${post.permalink} has breadcrumb links to all categories`
         )
@@ -148,7 +157,7 @@ test('E2E Magazine - Post Pages', async t => {
     }
   })
 
-  t.test('Verify Person post related content links', async t => {
+test("E2E Magazine - Post Pages / Verify Person post related content links", async t => {
     for (const post of allPosts) {
       if (post.contentType !== 'Person') {
         continue
@@ -170,7 +179,7 @@ test('E2E Magazine - Post Pages', async t => {
             })
           })
 
-          t.ok(
+          t.truthy(
             allDemosLinked,
             `${post.permalink} displays all demos with correct links`
           )
@@ -186,7 +195,7 @@ test('E2E Magazine - Post Pages', async t => {
             })
           })
 
-          t.ok(
+          t.truthy(
             allArticlesLinked,
             `${post.permalink} displays all articles with correct links`
           )
@@ -202,7 +211,7 @@ test('E2E Magazine - Post Pages', async t => {
             })
           })
 
-          t.ok(
+          t.truthy(
             allBooksLinked,
             `${post.permalink} displays all books with correct links`
           )
@@ -218,7 +227,7 @@ test('E2E Magazine - Post Pages', async t => {
             })
           })
 
-          t.ok(
+          t.truthy(
             allEventsLinked,
             `${post.permalink} displays all events with correct links`
           )
@@ -230,7 +239,7 @@ test('E2E Magazine - Post Pages', async t => {
           const linkHref = $(twinLink).attr('href')
           const twinLinked = linkText === post.twin.title && linkHref === post.twin.permalink
 
-          t.ok(
+          t.truthy(
             twinLinked,
             `${post.permalink} displays twin with correct link`
           )
@@ -243,7 +252,7 @@ test('E2E Magazine - Post Pages', async t => {
     }
   })
 
-  t.test('Verify Demo post maker link', async t => {
+test("E2E Magazine - Post Pages / Verify Demo post maker link", async t => {
     for (const post of allPosts) {
       if (post.contentType !== 'Demo') {
         continue
@@ -256,13 +265,13 @@ test('E2E Magazine - Post Pages', async t => {
         const $ = load(postHtml)
         const makerLink = $('[data-maker-link]')
 
-        t.equal(
+        t.is(
           makerLink.text(),
           post.maker.title,
           `${post.permalink} maker link has correct title`
         )
 
-        t.equal(
+        t.is(
           makerLink.attr('href'),
           `/authors/${post.maker.slug}.html`,
           `${post.permalink} maker link has correct href`
@@ -275,7 +284,7 @@ test('E2E Magazine - Post Pages', async t => {
     }
   })
 
-  t.test('Verify Demo post code link', async t => {
+test("E2E Magazine - Post Pages / Verify Demo post code link", async t => {
     for (const post of allPosts) {
       if (post.contentType !== 'Demo') {
         continue
@@ -292,18 +301,18 @@ test('E2E Magazine - Post Pages', async t => {
         const $ = load(postHtml)
         const codeLink = $('[data-code-link]')
 
-        t.ok(
+        t.truthy(
           codeLink.text().includes(post.code.title),
           `${post.permalink} code link has correct title`
         )
 
-        t.equal(
+        t.is(
           codeLink.attr('href'),
           post.code.permalink,
           `${post.permalink} code link has correct href`
         )
 
-        t.ok(
+        t.truthy(
           codeLink.text().includes(post.code.content),
           `${post.permalink} code link has correct content`
         )
@@ -315,7 +324,7 @@ test('E2E Magazine - Post Pages', async t => {
     }
   })
 
-  t.test('Verify Book/Article post author link', async t => {
+test("E2E Magazine - Post Pages / Verify Book/Article post author link", async t => {
     for (const post of allPosts) {
       if (post.contentType !== 'Book' && post.contentType !== 'Article') {
         continue
@@ -328,13 +337,13 @@ test('E2E Magazine - Post Pages', async t => {
         const $ = load(postHtml)
         const authorLink = $('[data-author-link]')
 
-        t.equal(
+        t.is(
           authorLink.text(),
           post.author.title,
           `${post.permalink} author link has correct title`
         )
 
-        t.equal(
+        t.is(
           authorLink.attr('href'),
           `/authors/${post.author.slug}.html`,
           `${post.permalink} author link has correct href`
@@ -347,7 +356,7 @@ test('E2E Magazine - Post Pages', async t => {
     }
   })
 
-  t.test('Verify custom template rendering', async t => {
+test("E2E Magazine - Post Pages / Verify custom template rendering", async t => {
     for (const post of allPosts) {
       if (post.template !== 'ReactBadMKay') {
         continue
@@ -358,7 +367,7 @@ test('E2E Magazine - Post Pages', async t => {
       try {
         const postHtml = await readFile(postPath, { encoding: 'utf-8' })
 
-        t.ok(
+        t.truthy(
           postHtml.includes('mmkaaay?'),
           `${post.permalink} renders custom template content`
         )
@@ -370,7 +379,7 @@ test('E2E Magazine - Post Pages', async t => {
     }
   })
 
-  t.test('Verify previous/next post links', async t => {
+test("E2E Magazine - Post Pages / Verify previous/next post links", async t => {
     for (const post of allPosts) {
       const postPath = await resolvePostPath(
         rootDirectory,
@@ -387,19 +396,19 @@ test('E2E Magazine - Post Pages', async t => {
           const prevLinkText = prevLink.text().trim()
           const prevLinkHref = prevLink.attr('href')
 
-          t.equal(
+          t.is(
             prevLinkText,
             post.links.previousPost.title,
             `${post.permalink} previous post link has correct title`
           )
 
-          t.equal(
+          t.is(
             prevLinkHref,
             post.links.previousPost.permalink,
             `${post.permalink} previous post link has correct href`
           )
         } else {
-          t.ok(
+          t.truthy(
             postHtml.includes('this is the first post!'),
             `${post.permalink} displays first post message`
           )
@@ -410,19 +419,19 @@ test('E2E Magazine - Post Pages', async t => {
           const nextLinkText = nextLink.text().trim()
           const nextLinkHref = nextLink.attr('href')
 
-          t.equal(
+          t.is(
             nextLinkText,
             post.links.nextPost.title,
             `${post.permalink} next post link has correct title`
           )
 
-          t.equal(
+          t.is(
             nextLinkHref,
             post.links.nextPost.permalink,
             `${post.permalink} next post link has correct href`
           )
         } else {
-          t.ok(
+          t.truthy(
             postHtml.includes('this is the last post!'),
             `${post.permalink} displays last post message`
           )
@@ -434,11 +443,3 @@ test('E2E Magazine - Post Pages', async t => {
       }
     }
   })
-
-  t.teardown(async () => {
-    if (testDir) {
-      await rm(testDir, { recursive: true, force: true })
-    }
-  })
-
-})

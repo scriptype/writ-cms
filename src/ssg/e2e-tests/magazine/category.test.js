@@ -11,7 +11,7 @@
 
 const { join } = require('path')
 const { mkdir, rm, readFile, cp, stat } = require('fs/promises')
-const test = require('tape')
+const test = require('ava')
 const { load } = require('cheerio')
 const writ = require('../..')
 const { FIXTURE_CONTENT_MODEL } = require('./fixtures/model')
@@ -25,6 +25,9 @@ const {
 const { createUniqueTestDirectory } = require('../helpers')
 
 const fixturesDirectory = join(__dirname, 'fixtures', 'fs')
+let testDirectory
+let rootDirectory
+let exportDirectory
 
 /*
  * Recursively collects all posts from a category and its subcategories.
@@ -76,14 +79,15 @@ const processCategoryFacets = async (
   }
 }
 
-test('E2E Magazine - Category Pages', async t => {
-
-  const testDir = await createUniqueTestDirectory('e2e-magazine-categories-build')
-  const rootDirectory = testDir
-  const exportDirectory = 'docs'
+test.before(async () => {
+  testDirectory = await createUniqueTestDirectory(
+    'e2e-magazine-categories-build'
+  )
+  rootDirectory = testDirectory
+  exportDirectory = 'docs'
 
   try {
-    await mkdir(testDir, { recursive: true })
+    await mkdir(testDirectory, { recursive: true })
     await cp(fixturesDirectory, rootDirectory, { recursive: true })
 
     await writ.build({
@@ -91,11 +95,17 @@ test('E2E Magazine - Category Pages', async t => {
       refreshTheme: true
     })
   } catch (err) {
-    t.fail(`Build magazine test failed: ${err.message}`)
-    return
+    throw new Error(`Build magazine test failed: ${err.message}`)
   }
+})
 
-  t.test('Verify individual category pages', async t => {
+test.after.always(async () => {
+  if (testDirectory) {
+    await rm(testDirectory, { recursive: true, force: true })
+  }
+})
+
+test("E2E Magazine - Category Pages / Verify individual category pages", async t => {
     const processCategoryPages = async (
       collection,
       category,
@@ -130,14 +140,14 @@ test('E2E Magazine - Category Pages', async t => {
       }
 
       const siteTitle = $('[data-site-title]').text()
-      t.equal(
+      t.is(
         siteTitle,
         'Web Magazine',
         `${collection.slug}/${categoryPath} has correct site title`
       )
 
       const titleLink = $('[data-title]')
-      t.equal(
+      t.is(
         titleLink.text(),
         category.title,
         `${collection.slug}/${categoryPath} displays category title`
@@ -145,7 +155,7 @@ test('E2E Magazine - Category Pages', async t => {
 
       if (category.content) {
         const contentElement = $('[data-content]')
-        t.ok(
+        t.truthy(
           contentElement.html().includes(category.content),
           `${collection.slug}/${categoryPath} contains category content`
         )
@@ -163,8 +173,9 @@ test('E2E Magazine - Category Pages', async t => {
       const categoryLinks = $('[data-category-link]').toArray()
 
       if (usedFacets.size) {
-        t.ok(
+        t.is(
           facetBrowseLink.length,
+          1,
           `${collection.slug}/${categoryPath} has browse facets link`
         )
       }
@@ -177,7 +188,7 @@ test('E2E Magazine - Category Pages', async t => {
         })
       })
 
-      t.ok(
+      t.truthy(
         allUsedFacetsLinked,
         `${collection.slug}/${categoryPath} displays all used facets with correct links`
       )
@@ -193,7 +204,7 @@ test('E2E Magazine - Category Pages', async t => {
         })
       })
 
-      t.ok(
+      t.truthy(
         noUnusedFacetsLinked,
         `${collection.slug}/${categoryPath} does not display unused facets`
       )
@@ -208,7 +219,7 @@ test('E2E Magazine - Category Pages', async t => {
         })
       })
 
-      t.ok(
+      t.truthy(
         allPostsLinked,
         `${collection.slug}/${categoryPath} displays all posts with correct links`
       )
@@ -225,7 +236,7 @@ test('E2E Magazine - Category Pages', async t => {
           }
         )
 
-        t.ok(
+        t.truthy(
           directSubcategoriesPresent,
           `${collection.slug}/${categoryPath} displays all direct subcategories with correct links`
         )
@@ -243,84 +254,84 @@ test('E2E Magazine - Category Pages', async t => {
           }
         )
 
-        t.ok(
+        t.truthy(
           allSubcategoryPostsDisplayed,
           `${collection.slug}/${categoryPath} displays all posts from direct subcategories`
         )
       }
 
       if (category.contentType === 'Technology') {
-        t.equal(
+        t.is(
           $('[data-template-text]').text(),
           'Welcome to technology template!',
           `${collection.slug}/${categoryPath} renders technology template`
         )
 
         const technologyTitle = $('[data-technology-title]').text()
-        t.equal(
+        t.is(
           technologyTitle,
           category.title,
           `technology.title works`
         )
 
         const technologyCategoriesLength = parseInt($('[data-technology-categories-length]').text())
-        t.equal(
+        t.is(
           technologyCategoriesLength,
           category.categories.length,
           `technology.categories.length is correct`
         )
 
         const technologyTechniquesLength = parseInt($('[data-technology-techniques-length]').text())
-        t.equal(
+        t.is(
           technologyTechniquesLength,
           category.categories.length,
           `technology.techniques.length is correct`
         )
 
         const technologyPostsLength = parseInt($('[data-technology-posts-length]').text())
-        t.equal(
+        t.is(
           technologyPostsLength,
           categoryPosts.length,
           `technology.posts.length is correct`
         )
 
         const technologyDemosLength = parseInt($('[data-technology-demos-length]').text())
-        t.equal(
+        t.is(
           technologyDemosLength,
           categoryPosts.length,
           `technology.demos.length is correct`
         )
 
         const categoryTitle = $('[data-category-title]').text()
-        t.equal(
+        t.is(
           categoryTitle,
           technologyTitle,
           `category.title works`
         )
 
         const categoryCategoriesLength = parseInt($('[data-category-categories-length]').text())
-        t.equal(
+        t.is(
           categoryCategoriesLength,
           technologyCategoriesLength,
           `category.categories.length is correct`
         )
 
         const categoryTechniquesLength = parseInt($('[data-category-techniques-length]').text())
-        t.equal(
+        t.is(
           categoryTechniquesLength,
           technologyTechniquesLength,
           `category.techniques.length is correct`
         )
 
         const categoryPostsLength = parseInt($('[data-category-posts-length]').text())
-        t.equal(
+        t.is(
           categoryPostsLength,
           technologyPostsLength,
           `category.posts.length is correct`
         )
 
         const categoryDemosLength = parseInt($('[data-category-demos-length]').text())
-        t.equal(
+        t.is(
           categoryDemosLength,
           technologyDemosLength,
           `category.demos.length is correct`
@@ -328,77 +339,77 @@ test('E2E Magazine - Category Pages', async t => {
       }
 
       if (category.contentType === 'Technique') {
-        t.equal(
+        t.is(
           $('[data-template-text]').text(),
           'Welcome to technique template!',
           `${collection.slug}/${categoryPath} renders technique template`
         )
 
         const techniqueTitle = $('[data-technique-title]').text()
-        t.equal(
+        t.is(
           techniqueTitle,
           category.title,
           `technique.title works`
         )
 
         const techniqueCategoriesLength = parseInt($('[data-technique-categories-length]').text())
-        t.equal(
+        t.is(
           techniqueCategoriesLength,
           category.categories.length,
           `technique.categories.length is correct`
         )
 
         const techniqueTechniquesLength = parseInt($('[data-technique-techniques-length]').text())
-        t.equal(
+        t.is(
           techniqueTechniquesLength,
           category.categories.length,
           `technique.techniques.length is correct`
         )
 
         const techniquePostsLength = parseInt($('[data-technique-posts-length]').text())
-        t.equal(
+        t.is(
           techniquePostsLength,
           categoryPosts.length,
           `technique.posts.length is correct`
         )
 
         const techniqueDemosLength = parseInt($('[data-technique-demos-length]').text())
-        t.equal(
+        t.is(
           techniqueDemosLength,
           categoryPosts.length,
           `technique.demos.length is correct`
         )
 
         const categoryTitle = $('[data-category-title]').text()
-        t.equal(
+        t.is(
           categoryTitle,
           techniqueTitle,
           `category.title works`
         )
 
         const categoryCategoriesLength = parseInt($('[data-category-categories-length]').text())
-        t.equal(
+        t.is(
           categoryCategoriesLength,
           techniqueCategoriesLength,
           `category.categories.length is correct`
         )
 
         const categoryTechniquesLength = parseInt($('[data-category-techniques-length]').text())
-        t.equal(
+        t.is(
           categoryTechniquesLength,
           techniqueTechniquesLength,
           `category.techniques.length is correct`
         )
 
         const categoryPostsLength = parseInt($('[data-category-posts-length]').text())
-        t.equal(
+        t.is(
           categoryPostsLength,
           techniquePostsLength,
           `category.posts.length is correct`
         )
 
         const categoryDemosLength = parseInt($('[data-category-demos-length]').text())
-        t.equal(
+        t.is(
           categoryDemosLength,
           techniqueDemosLength,
           `category.demos.length is correct`
@@ -429,7 +440,7 @@ test('E2E Magazine - Category Pages', async t => {
     }
   })
 
-  t.test('Verify category facet browse pages', async t => {
+test("E2E Magazine - Category Pages / Verify category facet browse pages", async t => {
     const testBrowsePage = async (collection, category, categoryPath, usedFacets) => {
       if (category.isDefaultCategory || !usedFacets.size) {
         return
@@ -462,7 +473,7 @@ test('E2E Magazine - Category Pages', async t => {
           })
         })
 
-        t.ok(
+        t.truthy(
           allUsedFacetsListed,
           `${collection.slug}/${categoryPath}/by lists all used facets`
         )
@@ -477,7 +488,7 @@ test('E2E Magazine - Category Pages', async t => {
           return facetCount === 1
         })
 
-        t.ok(
+        t.truthy(
           facetCountsCorrect,
           `${collection.slug}/${categoryPath}/by lists each facet exactly once`
         )
@@ -499,7 +510,7 @@ test('E2E Magazine - Category Pages', async t => {
     }
   })
 
-  t.test('Verify category facetName pages', async t => {
+test("E2E Magazine - Category Pages / Verify category facetName pages", async t => {
     const testFacetNamePage = async (collection, category, categoryPath, usedFacets) => {
       if (category.isDefaultCategory || !usedFacets.size) {
         return
@@ -541,7 +552,7 @@ test('E2E Magazine - Category Pages', async t => {
             }
           )
 
-          t.ok(
+          t.truthy(
             allValuesPresent,
             `${collection.slug}/${categoryPath}/by/${facetName} lists all expected facet values`
           )
@@ -557,7 +568,7 @@ test('E2E Magazine - Category Pages', async t => {
             }
           )
 
-          t.ok(
+          t.truthy(
             facetValuesAreUnique,
             `${collection.slug}/${categoryPath}/by/${facetName} lists each facet value exactly once`
           )
@@ -580,7 +591,7 @@ test('E2E Magazine - Category Pages', async t => {
     }
   })
 
-  t.test('Verify category facetValue pages', async t => {
+test("E2E Magazine - Category Pages / Verify category facetValue pages", async t => {
     const testFacetValuePage = async (collection, category, categoryPath, usedFacets) => {
       if (category.isDefaultCategory || !usedFacets.size) {
         return
@@ -644,7 +655,7 @@ test('E2E Magazine - Category Pages', async t => {
               })
             })
 
-            t.ok(
+            t.truthy(
               allPostsPresent,
               `${collection.slug}/${categoryPath}/by/${facetName}/${facetValueSlug} lists all posts with this facet value`
             )
@@ -657,7 +668,7 @@ test('E2E Magazine - Category Pages', async t => {
               })
             })
 
-            t.ok(
+            t.truthy(
               allPostsHaveValidLinks,
               `${collection.slug}/${categoryPath}/by/${facetName}/${facetValueSlug} posts have correct links`
             )
@@ -681,12 +692,14 @@ test('E2E Magazine - Category Pages', async t => {
     }
   })
 
-  t.test('Verify no category facet pages for categories with zero used facets', async t => {
+test("E2E Magazine - Category Pages / Verify no category facet pages for categories with zero used facets", async t => {
+    let checkedCategory = false
     const testNoFacetPages = async (collection, category, categoryPath, usedFacets) => {
       if (usedFacets.size) {
         return
       }
 
+      checkedCategory = true
       const facetBrowseDir = join(
         rootDirectory,
         exportDirectory,
@@ -702,7 +715,7 @@ test('E2E Magazine - Category Pages', async t => {
         )
       } catch (err) {
         if (err.code === 'ENOENT') {
-          t.ok(
+          t.truthy(
             true,
             `${collection.slug}/${categoryPath}/by directory does not exist when no facets are used`
           )
@@ -723,12 +736,8 @@ test('E2E Magazine - Category Pages', async t => {
         await processCategoryFacets(collection, category, testNoFacetPages)
       }
     }
-  })
 
-  t.teardown(async () => {
-    if (testDir) {
-      await rm(testDir, { recursive: true, force: true })
+    if (!checkedCategory) {
+      t.pass('all categories use at least one facet')
     }
   })
-
-})

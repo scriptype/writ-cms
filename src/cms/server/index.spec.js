@@ -1,5 +1,5 @@
 const net = require('net')
-const test = require('tape')
+const test = require('ava')
 const createServer = require('./index')
 
 const createCMSServer = () => {
@@ -30,7 +30,7 @@ test('CMS server retries when its requested port is occupied', async t => {
     port
   })
 
-  t.notEqual(server.address().port, port, 'uses another port')
+  t.not(server.address().port, port, 'uses another port')
 
   await Promise.all([
     new Promise(resolve => blocker.close(resolve)),
@@ -45,7 +45,7 @@ test('CMS servers starting concurrently receive different ports', async t => {
     createCMSServer().start({ silent: true, port })
   ])
 
-  t.notEqual(
+  t.not(
     servers[0].address().port,
     servers[1].address().port,
     'concurrent servers use different ports'
@@ -65,6 +65,6 @@ test('CMS server reports non-port startup errors', async t => {
     })
     t.fail('should reject invalid ports')
   } catch (error) {
-    t.equal(error.code, 'ERR_SOCKET_BAD_PORT', 'returns the startup error')
+    t.is(error.code, 'ERR_SOCKET_BAD_PORT', 'returns the startup error')
   }
 })

@@ -1,4 +1,4 @@
-const test = require('tape')
+const test = require('ava')
 const {
   pipe,
   pipeSync,
@@ -15,7 +15,7 @@ test('pipe with async functions', async (t) => {
 
   const result = await pipe(3, [times2, addFive, subtract3, divideBy2])
 
-  t.equal(
+  t.is(
     result,
     4,
     'pipes through multiple async functions in sequence'
@@ -27,7 +27,7 @@ test('pipe with single function', async (t) => {
 
   const result = await pipe(5, [addTen])
 
-  t.equal(
+  t.is(
     result,
     15,
     'works with single function'
@@ -37,7 +37,7 @@ test('pipe with single function', async (t) => {
 test('pipe with empty functions array', async (t) => {
   const result = await pipe(42, [])
 
-  t.equal(
+  t.is(
     result,
     42,
     'returns initial value when no functions provided'
@@ -51,7 +51,7 @@ test('pipe with multiple async functions', async (t) => {
 
   const result = await pipe(10, [asyncOp, anotherOp, finalOp])
 
-  t.equal(
+  t.is(
     result,
     14.5,
     'chains multiple async functions together'
@@ -65,7 +65,7 @@ test('pipe rejects when async function throws', async (t) => {
     await pipe(5, [throwError])
     t.fail('should have thrown an error')
   } catch (error) {
-    t.equal(
+    t.is(
       error.message,
       'test error',
       'propagates promise rejection'
@@ -95,13 +95,12 @@ test('pipeSync with sync functions', (t) => {
 
   const result = pipeSync(3, [times2, addFive, subtract3, divideBy2])
 
-  t.equal(
+  t.is(
     result,
     4,
     'pipes through multiple sync functions in sequence'
   )
 
-  t.end()
 })
 
 test('pipeSync with single function', (t) => {
@@ -109,25 +108,23 @@ test('pipeSync with single function', (t) => {
 
   const result = pipeSync(5, [addTen])
 
-  t.equal(
+  t.is(
     result,
     15,
     'works with single function'
   )
 
-  t.end()
 })
 
 test('pipeSync with empty functions array', (t) => {
   const result = pipeSync(42, [])
 
-  t.equal(
+  t.is(
     result,
     42,
     'returns initial value when no functions provided'
   )
 
-  t.end()
 })
 
 test('pipeSync with object operations', (t) => {
@@ -155,79 +152,72 @@ test('pipeSync with object operations', (t) => {
     'handles multiple object transformations'
   )
 
-  t.end()
 })
 
 test('rightPad basic usage', (t) => {
   const result = rightPad('hi', 5)
 
-  t.equal(
+  t.is(
     result,
     'hi   ',
     'pads string with spaces to specified length'
   )
 
-  t.end()
 })
 
 test('rightPad with custom character', (t) => {
   const result = rightPad('ab', 5, '-')
 
-  t.equal(
+  t.is(
     result,
     'ab---',
     'pads with custom character'
   )
 
-  t.end()
 })
 
 test('rightPad when string is already longer than amount', (t) => {
   const result = rightPad('hello world', 5)
 
-  t.equal(
+  t.is(
     result,
     'hello',
     'truncates string to specified length'
   )
 
-  t.end()
 })
 
 test('rightPad with amount zero', (t) => {
   const result = rightPad('hello', 0)
 
-  t.equal(
+  t.is(
     result,
     '',
     'returns empty string when amount is zero'
   )
 
-  t.end()
 })
 
 test('rightPad with empty string', (t) => {
   const result = rightPad('', 5)
 
-  t.equal(
+  t.is(
     result,
     '     ',
     'pads empty string to specified length'
   )
 
-  t.end()
 })
 
 test('rightPad with multi-character padding', (t) => {
   const result = rightPad('ab', 10, 'xy')
 
-  t.equal(
+  t.is(
     result,
     'abxyxyxyxy',
     'repeats multi-character padding'
   )
 
-  t.end()
 })
 
 test('curry basic usage', (t) => {
@@ -237,13 +227,12 @@ test('curry basic usage', (t) => {
   const addFive = curriedAdd(5)
   const result = addFive(3, 2)
 
-  t.equal(
+  t.is(
     result,
     10,
     'partially applies first argument'
   )
 
-  t.end()
 })
 
 test('curry with single argument function', (t) => {
@@ -253,13 +242,12 @@ test('curry with single argument function', (t) => {
   const boundTimes2 = curriedTimes2(5)
   const result = boundTimes2()
 
-  t.equal(
+  t.is(
     result,
     10,
     'works with single argument functions'
   )
 
-  t.end()
 })
 
 test('curry with no arguments in final call', (t) => {
@@ -269,13 +257,12 @@ test('curry with no arguments in final call', (t) => {
   const sayHelloTo = curriedGreet('world')
   const result = sayHelloTo()
 
-  t.equal(
+  t.is(
     result,
     'hello world',
     'uses default arguments in final call'
   )
 
-  t.end()
 })
 
 test('curry with no partial application', (t) => {
@@ -285,13 +272,12 @@ test('curry with no partial application', (t) => {
   const boundMultiply = curriedMultiply(6, 7)
   const result = boundMultiply()
 
-  t.equal(
+  t.is(
     result,
     42,
     'works when all arguments provided at once'
   )
 
-  t.end()
 })
 
 test('curry returns function', (t) => {
@@ -299,57 +285,55 @@ test('curry returns function', (t) => {
   const curriedAdd = curry(add)
   const partial = curriedAdd(5)
 
-  t.equal(
+  t.is(
     typeof partial,
     'function',
     'returns a function when partially applied'
   )
 
-  t.end()
 })
 
 test('removeExtension', t => {
-  t.equal(
+  t.is(
     removeExtension('file.txt'),
     'file',
     'removes single extension'
   )
 
-  t.equal(
+  t.is(
     removeExtension('document.md'),
     'document',
     'removes .md extension'
   )
 
-  t.equal(
+  t.is(
     removeExtension('archive.tar.gz'),
     'archive.tar',
     'removes only last extension'
   )
 
-  t.equal(
+  t.is(
     removeExtension('README'),
     'README',
     'returns unchanged if no extension'
   )
 
-  t.equal(
+  t.is(
     removeExtension('.hidden'),
     '.hidden',
     'does not remove leading dot file'
   )
 
-  t.equal(
+  t.is(
     removeExtension(''),
     '',
     'handles empty string'
   )
 
-  t.equal(
+  t.is(
     removeExtension('file.'),
     'file.',
     'does not remove if extension is only dot'
   )
 
-  t.end()
 })

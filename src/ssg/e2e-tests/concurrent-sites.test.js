@@ -8,7 +8,7 @@ const { tmpdir } = require('os')
 const { join } = require('path')
 const { spawn } = require('child_process')
 const { randomUUID } = require('crypto')
-const test = require('tape')
+const test = require('ava')
 
 const siteCount = 5
 
@@ -107,7 +107,7 @@ test('Concurrent CMS sites remain isolated', async t => {
       sites.map(site => waitForPort(site.process))
     )
 
-    t.equal(
+    t.is(
       new Set(cmsPorts).size,
       siteCount,
       'concurrent CMS processes receive unique ports'
@@ -164,7 +164,7 @@ test('Concurrent CMS sites remain isolated', async t => {
           contents.some(content => content.includes(otherSite.content))
       })
 
-      t.ok(
+      t.truthy(
         containsOwnContent && !containsOtherContent,
         `site ${site.siteNumber} contains only its own post content`
       )
@@ -182,7 +182,7 @@ test('Concurrent CMS sites remain isolated', async t => {
         files.map(file => readFile(file, 'utf8'))
       )
 
-      t.notOk(
+      t.falsy(
         contents.some(content => content.includes(site.content)),
         `site ${site.siteNumber} no longer contains deleted content`
       )

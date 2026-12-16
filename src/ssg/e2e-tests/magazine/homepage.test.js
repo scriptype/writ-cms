@@ -11,7 +11,7 @@
 
 const { join } = require('path')
 const { mkdir, rm, readFile, cp, readdir } = require('fs/promises')
-const test = require('tape')
+const test = require('ava')
 const { load } = require('cheerio')
 const writ = require('../..')
 const { FIXTURE_SETTINGS, FIXTURE_CONTENT_MODEL } = require('./fixtures/model')
@@ -49,13 +49,13 @@ test('E2E Magazine - Homepage', async t => {
 
   const pageTitle = $('title').text()
 
-  t.ok(
+  t.truthy(
     pageTitle.includes(FIXTURE_CONTENT_MODEL.homepage.title) &&
     pageTitle.includes(FIXTURE_SETTINGS.title),
     'page title contains both homepage title and site title'
   )
 
-  t.ok(
+  t.truthy(
     indexHtmlContent.includes(FIXTURE_CONTENT_MODEL.homepage.content),
     'index.html contains homepage content'
   )
@@ -66,14 +66,14 @@ test('E2E Magazine - Homepage', async t => {
     collection => outputDirContents.includes(collection.slug)
   )
 
-  t.ok(
+  t.truthy(
     hasIndexHtml && hasCollectionDirectories,
     'output directory has index.html and all collections'
   )
 
   const collectionLinks = $('[data-collection-link]').toArray()
 
-  t.equal(
+  t.is(
     collectionLinks.length,
     FIXTURE_CONTENT_MODEL.collections.length,
     'collection link count is correct'
@@ -91,7 +91,7 @@ test('E2E Magazine - Homepage', async t => {
       })
     })
 
-  t.true(allCollectionsLinked, 'all collections have title links')
+  t.truthy(allCollectionsLinked, 'all collections have title links')
 
   const allFacetNameLinks = $('[data-facet-name-link]').toArray()
 
@@ -111,7 +111,7 @@ test('E2E Magazine - Homepage', async t => {
       return linkHref.includes(`/${collection.slug}/`)
     })
 
-    t.equal(
+    t.is(
       facetNameLinks.length,
       usedFacets.size,
       `${collection.slug} facet link count is correct`
@@ -134,14 +134,14 @@ test('E2E Magazine - Homepage', async t => {
     return allUsedFacetsFound && !!facetBrowseLink
   })
 
-  t.true(facetsListed, 'collections with facets have all facets and browse link')
+  t.truthy(facetsListed, 'collections with facets have all facets and browse link')
 
   const postLinks = $('[data-post-link]').toArray()
   const allPosts = FIXTURE_CONTENT_MODEL.collections.flatMap(collection =>
     flattenPostsFromCategories(collection.categories, collection.posts)
   )
 
-  t.equal(postLinks.length, allPosts.length, 'post link count is correct')
+  t.is(postLinks.length, allPosts.length, 'post link count is correct')
 
   const allPostsListed = FIXTURE_CONTENT_MODEL.collections.every(collection => {
     const allCollectionPosts = flattenPostsFromCategories(
@@ -158,11 +158,11 @@ test('E2E Magazine - Homepage', async t => {
     })
   })
 
-  t.true(allPostsListed, 'all posts are listed')
+  t.truthy(allPostsListed, 'all posts are listed')
 
   const subpageLinks = $('[data-subpage-link]').toArray()
 
-  t.equal(
+  t.is(
     subpageLinks.length,
     FIXTURE_CONTENT_MODEL.subpages.length,
     'subpage link count is correct'
@@ -176,11 +176,11 @@ test('E2E Magazine - Homepage', async t => {
     })
   })
 
-  t.true(allSubpagesListed, 'all subpages are listed')
+  t.truthy(allSubpagesListed, 'all subpages are listed')
 
   const assetLinks = $('[data-asset-link]').toArray()
 
-  t.equal(
+  t.is(
     assetLinks.length,
     FIXTURE_CONTENT_MODEL.assets.length,
     'asset link count is correct'
@@ -194,7 +194,7 @@ test('E2E Magazine - Homepage', async t => {
     })
   })
 
-  t.true(allAssetsListed, 'all assets are listed')
+  t.truthy(allAssetsListed, 'all assets are listed')
 
   t.teardown(async () => {
     if (testDir) {

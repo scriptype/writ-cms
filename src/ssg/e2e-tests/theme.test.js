@@ -1,12 +1,10 @@
 const { join } = require('path')
-const test = require('tape')
+const test = require('ava')
 const writ = require('..')
 const { atomicFS } = require('../lib/fileSystemHelpers')
 const { createUniqueTestDirectory } = require('./helpers')
 
-test('Theme', t => {
-
-  t.test('Deleting theme folder will result in a fresh theme folder', async t => {
+test('Theme / Deleting theme folder will result in a fresh theme folder', async t => {
     t.plan(8)
 
     const testDir = await createUniqueTestDirectory('theme-deleted')
@@ -37,42 +35,42 @@ test('Theme', t => {
         atomicFS.readdir(join(rootDirectory, themeDirectory))
       ])
 
-      t.ok(
+      t.truthy(
         rootDirectoryContents.includes(exportDirectory),
         'Export directory is created'
       )
 
-      t.ok(
+      t.truthy(
         exportDirectoryContents.includes('index.html'),
         'Export directory has index.html'
       )
 
-      t.ok(
+      t.truthy(
         exportDirectoryContents.includes('assets'),
         'Export directory has assets'
       )
 
-      t.ok(
+      t.truthy(
         rootDirectoryContents.includes(themeDirectory),
         'Theme directory is re-created'
       )
 
-      t.ok(
+      t.truthy(
         themeDirectoryContents.includes('templates'),
         'Theme directory has templates'
       )
 
-      t.ok(
+      t.truthy(
         themeDirectoryContents.includes('assets'),
         'Theme directory has assets'
       )
 
-      t.ok(
+      t.truthy(
         themeDirectoryContents.includes('style.css'),
         'Theme directory has style.css'
       )
 
-      t.ok(
+      t.truthy(
         themeDirectoryContents.includes('script.js'),
         'Theme directory has script.js'
       )
@@ -81,7 +79,7 @@ test('Theme', t => {
     }
   })
 
-  t.test('Deleting theme/assets will not re-create theme/assets folder', async t => {
+test('Theme / Deleting theme/assets will not re-create theme/assets folder', async t => {
     t.plan(8)
 
     const testDir = await createUniqueTestDirectory('theme-assets-deleted')
@@ -114,42 +112,42 @@ test('Theme', t => {
         atomicFS.readdir(join(rootDirectory, themeDirectory))
       ])
 
-      t.ok(
+      t.truthy(
         rootDirectoryContents.includes(exportDirectory),
         'Export directory is created'
       )
 
-      t.ok(
+      t.truthy(
         exportDirectoryContents.includes('index.html'),
         'Export directory has index.html'
       )
 
-      t.ok(
+      t.truthy(
         exportDirectoryContents.includes('assets'),
         'Export directory has assets'
       )
 
-      t.ok(
+      t.truthy(
         rootDirectoryContents.includes(themeDirectory),
         'Theme directory is re-created'
       )
 
-      t.ok(
+      t.truthy(
         themeDirectoryContents.includes('templates'),
         'Theme directory has templates'
       )
 
-      t.false(
+      t.falsy(
         themeDirectoryContents.includes('assets'),
         'Theme directory no longer has assets directory'
       )
 
-      t.ok(
+      t.truthy(
         themeDirectoryContents.includes('style.css'),
         'Theme directory has style.css'
       )
 
-      t.ok(
+      t.truthy(
         themeDirectoryContents.includes('script.js'),
         'Theme directory has script.js'
       )
@@ -158,7 +156,7 @@ test('Theme', t => {
     }
   })
 
-  t.test('Deleting theme/templates means they are gone. No refreshing it.', async t => {
+test('Theme / Deleting theme/templates means they are gone. No refreshing it.', async t => {
     t.plan(8)
 
     const testDir = await createUniqueTestDirectory('theme-templates-deleted')
@@ -192,42 +190,42 @@ test('Theme', t => {
         atomicFS.readdir(join(rootDirectory, themeDirectory))
       ])
 
-      t.ok(
+      t.truthy(
         rootDirectoryContents.includes(exportDirectory),
         'Export directory is created'
       )
 
-      t.ok(
+      t.truthy(
         exportDirectoryContents.includes('index.html'),
         'Export directory has index.html'
       )
 
-      t.ok(
+      t.truthy(
         exportDirectoryContents.includes('assets'),
         'Export directory has assets'
       )
 
-      t.ok(
+      t.truthy(
         rootDirectoryContents.includes(themeDirectory),
         'Theme directory is re-created'
       )
 
-      t.false(
+      t.falsy(
         themeDirectoryContents.includes('templates'),
         'Theme directory no longer has templates'
       )
 
-      t.ok(
+      t.truthy(
         themeDirectoryContents.includes('assets'),
         'Theme directory has assets directory'
       )
 
-      t.ok(
+      t.truthy(
         themeDirectoryContents.includes('style.css'),
         'Theme directory has style.css'
       )
 
-      t.ok(
+      t.truthy(
         themeDirectoryContents.includes('script.js'),
         'Theme directory has script.js'
       )
@@ -237,7 +235,7 @@ test('Theme', t => {
   })
 
   /*
-  t.test('"refreshTheme: true" will recreate theme folder', async t => {
+test('Theme / "refreshTheme: true" will recreate theme folder', async t => {
     t.plan(1)
 
     const testDir = await createUniqueTestDirectory('theme-refresh')
@@ -262,7 +260,7 @@ test('Theme', t => {
 
       const themeDirectoryContents = await atomicFS.readdir(join(rootDirectory, themeDirectory))
 
-      t.false(
+      t.falsy(
         themeDirectoryContents.includes(myFile),
         'theme directory is refreshed and myFile is deleted like everything else'
       )
@@ -271,7 +269,7 @@ test('Theme', t => {
     }
   })
 
-  t.test('theme/keep will protect things against "refreshTheme: true"', async t => {
+test('Theme / theme/keep will protect things against "refreshTheme: true"', async t => {
     t.plan(3)
 
     const testDir = await createUniqueTestDirectory('theme-keep')
@@ -305,17 +303,17 @@ test('Theme', t => {
         join(rootDirectory, themeDirectory, 'keep')
       )
 
-      t.false(
+      t.falsy(
         themeDirectoryContents.includes(deletedFileName),
         'theme directory is refreshed'
       )
 
-      t.ok(
+      t.truthy(
         themeDirectoryContents.includes('keep'),
         'theme directory is refreshed'
       )
 
-      t.ok(
+      t.truthy(
         themeKeepDirectoryContents.includes(keptFileName),
         'theme/keep/file is preserved'
       )
@@ -324,7 +322,7 @@ test('Theme', t => {
     }
   })
 
-  t.test('theme/keep will recursively override custom theme paths', async t => {
+test('Theme / theme/keep will recursively override custom theme paths', async t => {
     t.plan(3)
 
     const testDir = await createUniqueTestDirectory('theme-keep-override')
@@ -363,18 +361,18 @@ test('Theme', t => {
 
       const customCssContent = await atomicFS.readFile(join(assetsPath, 'custom.css'))
 
-      t.equal(
+      t.is(
         customCssContent,
         'customized styles',
         'custom file from keep is applied'
       )
 
-      t.ok(
+      t.truthy(
         fileCountAfter > 1,
         'assets folder contains multiple files'
       )
 
-      t.equal(
+      t.is(
         fileCountAfter,
         fileCountBefore + 1,
         'assets folder has original files plus the new one (not replaced)'
@@ -384,7 +382,7 @@ test('Theme', t => {
     }
   })
 
-  t.test('theme/keep respects deep nesting without replacing parent folders', async t => {
+test('Theme / theme/keep respects deep nesting without replacing parent folders', async t => {
     t.plan(2)
 
     const testDir = await createUniqueTestDirectory('theme-keep-deep-nesting')
@@ -425,14 +423,14 @@ test('Theme', t => {
         join(deepThemePath, 'custom.txt')
       )
 
-      t.equal(
+      t.is(
         deepContent,
         'deeply nested content',
         'deeply nested file from keep is applied'
       )
 
       const deepFolderContents = await atomicFS.readdir(deepThemePath)
-      t.equal(
+      t.is(
         deepFolderContents.length,
         1,
         'deep folder only contains the custom file (no existing files to preserve)'
@@ -442,7 +440,7 @@ test('Theme', t => {
     }
   })
 
-  t.test('when keep has a file where theme has a directory with the same name', async t => {
+test('Theme / when keep has a file where theme has a directory with the same name', async t => {
     t.plan(1)
 
     const testDir = await createUniqueTestDirectory('theme-keep-file-dir-collision')
@@ -474,7 +472,7 @@ test('Theme', t => {
         })
         t.fail('should have thrown an error when file collides with directory')
       } catch (e) {
-        t.ok(
+        t.truthy(
           e,
           'error is thrown when file in keep tries to overwrite directory in theme'
         )
@@ -484,5 +482,3 @@ test('Theme', t => {
     }
   })
   */
-
-})

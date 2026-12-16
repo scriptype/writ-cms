@@ -11,7 +11,7 @@
 
 const { join } = require('path')
 const { mkdir, rm, readFile, cp, stat } = require('fs/promises')
-const test = require('tape')
+const test = require('ava')
 const { load } = require('cheerio')
 const writ = require('../..')
 const { FIXTURE_CONTENT_MODEL } = require('./fixtures/model')
@@ -26,15 +26,19 @@ const {
 const { createUniqueTestDirectory } = require('../helpers')
 
 const fixturesDirectory = join(__dirname, 'fixtures', 'fs')
+let testDirectory
+let rootDirectory
+let exportDirectory
 
-test('E2E Magazine - Collection Pages', async t => {
-
-  const testDir = await createUniqueTestDirectory('e2e-magazine-collections-build')
-  const rootDirectory = testDir
-  const exportDirectory = 'docs'
+test.before(async () => {
+  testDirectory = await createUniqueTestDirectory(
+    'e2e-magazine-collections-build'
+  )
+  rootDirectory = testDirectory
+  exportDirectory = 'docs'
 
   try {
-    await mkdir(testDir, { recursive: true })
+    await mkdir(testDirectory, { recursive: true })
     await cp(fixturesDirectory, rootDirectory, { recursive: true })
 
     await writ.build({
@@ -42,11 +46,17 @@ test('E2E Magazine - Collection Pages', async t => {
       refreshTheme: true
     })
   } catch (err) {
-    t.fail(`Build magazine test failed: ${err.message}`)
-    return
+    throw new Error(`Build magazine test failed: ${err.message}`)
   }
+})
 
-  t.test('Verify individual collection pages', async t => {
+test.after.always(async () => {
+  if (testDirectory) {
+    await rm(testDirectory, { recursive: true, force: true })
+  }
+})
+
+test("E2E Magazine - Collection Pages / Verify individual collection pages", async t => {
     for (const collection of FIXTURE_CONTENT_MODEL.collections) {
       const collectionIndexPath = join(
         rootDirectory,
@@ -70,20 +80,20 @@ test('E2E Magazine - Collection Pages', async t => {
       }
 
       const siteTitle = $('[data-site-title]').text()
-      t.equal(
+      t.is(
         siteTitle,
         'Web Magazine',
         `${collection.slug} has correct site title`
       )
 
       const titleLink = $('[data-title]')
-      t.equal(
+      t.is(
         titleLink.text(),
         collection.title,
         `${collection.slug} displays collection title`
       )
 
-      t.equal(
+      t.is(
         titleLink.attr('href'),
         collection.permalink || `/${collection.slug}`,
         `${collection.slug} title link has correct href`
@@ -91,7 +101,7 @@ test('E2E Magazine - Collection Pages', async t => {
 
       if (collection.content) {
         const contentElement = $('[data-content]')
-        t.ok(
+        t.truthy(
           contentElement.html().includes(collection.content),
           `${collection.slug} contains collection content`
         )
@@ -99,42 +109,42 @@ test('E2E Magazine - Collection Pages', async t => {
 
       if (collection.collectionAlias === 'blog') {
         const templateText = $('[data-template-text]').text()
-        t.equal(
+        t.is(
           templateText,
           'Welcome to the blog template!',
           `${collection.slug} renders blog template text`
         )
 
         const blogTitle = $('[data-blog-title]').text()
-        t.equal(
+        t.is(
           blogTitle,
           collection.title,
           `${collection.slug} blog.title is correct`
         )
 
         const blogCategoriesLength = $('[data-blog-categories-length]').text()
-        t.equal(
+        t.is(
           parseInt(blogCategoriesLength),
           collection.categories.length,
           `${collection.slug} blog.categories.length is correct`
         )
 
         const collectionTitle = $('[data-collection-title]').text()
-        t.equal(
+        t.is(
           collectionTitle,
           collection.title,
           `${collection.slug} collection.title is correct`
         )
 
         const collectionCategoriesLength = $('[data-collection-categories-length]').text()
-        t.equal(
+        t.is(
           parseInt(collectionCategoriesLength),
           collection.categories.length,
           `${collection.slug} collection.categories.length is correct`
         )
 
         const blogTopicsLength = $('[data-blog-topics-length]').text()
-        t.equal(
+        t.is(
           parseInt(blogTopicsLength),
           collection.categories.length,
           `${collection.slug} blog.topics.length is correct`
@@ -146,34 +156,34 @@ test('E2E Magazine - Collection Pages', async t => {
         )
 
         const blogPostsLength = $('[data-blog-posts-length]').text()
-        t.equal(
+        t.is(
           parseInt(blogPostsLength),
           allBlogArticles.length,
           `${collection.slug} blog.posts.length is correct`
         )
         const blogArticlesLength = $('[data-blog-articles-length]').text()
-        t.equal(
+        t.is(
           parseInt(blogArticlesLength),
           allBlogArticles.length,
           `${collection.slug} blog.articles.length is correct`
         )
 
         const collectionTopicsLength = $('[data-collection-topics-length]').text()
-        t.equal(
+        t.is(
           parseInt(collectionTopicsLength),
           collection.categories.length,
           `${collection.slug} collection.topics.length is correct`
         )
 
         const collectionPostsLength = $('[data-collection-posts-length]').text()
-        t.equal(
+        t.is(
           parseInt(collectionPostsLength),
           allBlogArticles.length,
           `${collection.slug} collection.posts.length is correct`
         )
 
         const collectionArticlesLength = $('[data-collection-articles-length]').text()
-        t.equal(
+        t.is(
           parseInt(collectionArticlesLength),
           allBlogArticles.length,
           `${collection.slug} collection.articles.length is correct`
@@ -188,8 +198,9 @@ test('E2E Magazine - Collection Pages', async t => {
 
       if (usedFacets.size) {
         const facetBrowseLink = $('[data-facet-browse-link]')
-        t.true(
+        t.is(
           facetBrowseLink.length,
+          1,
           `${collection.slug} has browse facets link`
         )
       }
@@ -204,7 +215,7 @@ test('E2E Magazine - Collection Pages', async t => {
         })
       })
 
-      t.true(
+      t.truthy(
         allUsedFacetsLinked,
         `${collection.slug} displays all used facets with correct links`
       )
@@ -219,7 +230,7 @@ test('E2E Magazine - Collection Pages', async t => {
         })
       })
 
-      t.true(
+      t.truthy(
         noUnusedFacetsLinked,
         `${collection.slug} does not display unused facets`
       )
@@ -238,7 +249,7 @@ test('E2E Magazine - Collection Pages', async t => {
         })
       })
 
-      t.true(
+      t.truthy(
         allPostsLinked,
         `${collection.slug} displays all posts with correct links`
       )
@@ -257,7 +268,7 @@ test('E2E Magazine - Collection Pages', async t => {
           })
         })
 
-        t.true(
+        t.truthy(
           allCategoriesLinked,
           `${collection.slug} displays all top-level categories with correct links`
         )
@@ -272,7 +283,7 @@ test('E2E Magazine - Collection Pages', async t => {
           })
         })
 
-        t.true(
+        t.truthy(
           topLevelCategoryPostsPresent,
           `${collection.slug} displays all top-level category posts with correct links`
         )
@@ -280,7 +291,7 @@ test('E2E Magazine - Collection Pages', async t => {
     }
   })
 
-  t.test('Verify facet browse pages', async t => {
+test("E2E Magazine - Collection Pages / Verify facet browse pages", async t => {
     for (const collection of FIXTURE_CONTENT_MODEL.collections) {
       const usedFacets = getUsedFacets(
         collection.categories,
@@ -326,7 +337,7 @@ test('E2E Magazine - Collection Pages', async t => {
         })
       })
 
-      t.true(
+      t.truthy(
         allUsedFacetsListed,
         `${collection.slug} /by page lists all used facets`
       )
@@ -341,7 +352,7 @@ test('E2E Magazine - Collection Pages', async t => {
         return facetCount === 1
       })
 
-      t.true(
+      t.truthy(
         facetCountsCorrect,
         `${collection.slug} /by page lists each facet exactly once`
       )
@@ -363,7 +374,7 @@ test('E2E Magazine - Collection Pages', async t => {
         })
       })
 
-      t.true(
+      t.truthy(
         allExpectedValuesPresent,
         `${collection.slug} /by page displays all expected facet values`
       )
@@ -377,7 +388,7 @@ test('E2E Magazine - Collection Pages', async t => {
         })
       })
 
-      t.true(
+      t.truthy(
         facetValuesAreUnique,
         `${collection.slug} /by page displays each facet value exactly once`
       )
@@ -389,14 +400,14 @@ test('E2E Magazine - Collection Pages', async t => {
         !allLinkTexts.includes(facet)
       )
 
-      t.true(
+      t.truthy(
         noUnusedFacetsRendered,
         `${collection.slug} /by page does not display unused facets`
       )
     }
   })
 
-  t.test('Verify facetName pages', async t => {
+test("E2E Magazine - Collection Pages / Verify facetName pages", async t => {
     for (const collection of FIXTURE_CONTENT_MODEL.collections) {
       const usedFacets = getUsedFacets(
         collection.categories,
@@ -450,7 +461,7 @@ test('E2E Magazine - Collection Pages', async t => {
           }
         )
 
-        t.true(
+        t.truthy(
           allValuesPresent,
           `${collection.slug} /by/${facetName} lists all expected facet values`
         )
@@ -466,7 +477,7 @@ test('E2E Magazine - Collection Pages', async t => {
           }
         )
 
-        t.true(
+        t.truthy(
           facetValuesAreUnique,
           `${collection.slug} /by/${facetName} lists each facet value exactly once`
         )
@@ -497,7 +508,7 @@ test('E2E Magazine - Collection Pages', async t => {
           })
         })
 
-        t.true(
+        t.truthy(
           allPostsHaveValidLinks,
           `${collection.slug} /by/${facetName} posts have correct links`
         )
@@ -505,7 +516,7 @@ test('E2E Magazine - Collection Pages', async t => {
     }
   })
 
-  t.test('Verify facetValue pages', async t => {
+test("E2E Magazine - Collection Pages / Verify facetValue pages", async t => {
     for (const collection of FIXTURE_CONTENT_MODEL.collections) {
       const usedFacets = getUsedFacets(
         collection.categories,
@@ -584,7 +595,7 @@ test('E2E Magazine - Collection Pages', async t => {
             })
           })
 
-          t.true(
+          t.truthy(
             allPostsPresent,
             `${collection.slug} /by/${facetName}/${facetValueSlug} lists all posts with this facet value`
           )
@@ -593,7 +604,7 @@ test('E2E Magazine - Collection Pages', async t => {
     }
   })
 
-  t.test('Verify no facet pages for collections with zero used facets', async t => {
+test("E2E Magazine - Collection Pages / Verify no facet pages for collections with zero used facets", async t => {
     for (const collection of FIXTURE_CONTENT_MODEL.collections) {
       const usedFacets = getUsedFacets(
         collection.categories,
@@ -630,11 +641,3 @@ test('E2E Magazine - Collection Pages', async t => {
       }
     }
   })
-
-  t.teardown(async () => {
-    if (testDir) {
-      await rm(testDir, { recursive: true, force: true })
-    }
-  })
-
-})

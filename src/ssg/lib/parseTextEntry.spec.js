@@ -1,4 +1,4 @@
-const test = require('tape')
+const test = require('ava')
 const {
   parseLinkValue,
   parseLinkedFields,
@@ -19,7 +19,6 @@ test('parseLinkValue removes leading plus and splits by slash', (t) => {
     'removes plus and splits by slash'
   )
 
-  t.end()
 })
 
 test('parseLinkValue handles single segment path', (t) => {
@@ -33,7 +32,6 @@ test('parseLinkValue handles single segment path', (t) => {
     'returns array with single segment'
   )
 
-  t.end()
 })
 
 test('parseLinkValue filters out empty segments', (t) => {
@@ -47,7 +45,6 @@ test('parseLinkValue filters out empty segments', (t) => {
     'removes empty segments from consecutive slashes'
   )
 
-  t.end()
 })
 
 test('parseLinkValue preserves case sensitivity', (t) => {
@@ -61,7 +58,6 @@ test('parseLinkValue preserves case sensitivity', (t) => {
     'preserves mixed case with uppercase and lowercase segments'
   )
 
-  t.end()
 })
 
 test('parseLinkValue ignores trailing slash', (t) => {
@@ -75,7 +71,6 @@ test('parseLinkValue ignores trailing slash', (t) => {
     'filters out empty segment from trailing slash'
   )
 
-  t.end()
 })
 
 test('parseLinkedFields converts single string linked field', (t) => {
@@ -89,7 +84,6 @@ test('parseLinkedFields converts single string linked field', (t) => {
     'converts linked field with multiple path segments'
   )
 
-  t.end()
 })
 
 test('parseLinkedFields converts array of linked fields', (t) => {
@@ -109,7 +103,6 @@ test('parseLinkedFields converts array of linked fields', (t) => {
     'converts second array element with deep path'
   )
 
-  t.end()
 })
 
 test('parseLinkedFields preserves non-linked string fields', (t) => {
@@ -117,19 +110,18 @@ test('parseLinkedFields preserves non-linked string fields', (t) => {
 
   const result = parseLinkedFields(fields)
 
-  t.equal(
+  t.is(
     result.title,
     'My Title',
     'preserves non-linked string field'
   )
 
-  t.equal(
+  t.is(
     result.description,
     'Plain text',
     'preserves other non-linked fields'
   )
 
-  t.end()
 })
 
 test('parseLinkedFields converts only the linked items in mixed arrays', (t) => {
@@ -143,7 +135,7 @@ test('parseLinkedFields converts only the linked items in mixed arrays', (t) => 
     'converts first linked field'
   )
 
-  t.equal(
+  t.is(
     result.mixed[1],
     'plain-text',
     'preserves non-linked item'
@@ -155,7 +147,6 @@ test('parseLinkedFields converts only the linked items in mixed arrays', (t) => 
     'converts linked field that comes after non-linked item'
   )
 
-  t.end()
 })
 
 test('parseLinkedFields handles mix of linked and non-linked fields', (t) => {
@@ -174,7 +165,7 @@ test('parseLinkedFields handles mix of linked and non-linked fields', (t) => {
     'converts linked field'
   )
 
-  t.equal(
+  t.is(
     result.title,
     'Article Title',
     'preserves non-linked string'
@@ -192,13 +183,12 @@ test('parseLinkedFields handles mix of linked and non-linked fields', (t) => {
     'converts second array element'
   )
 
-  t.equal(
+  t.is(
     result.description,
     'An article',
     'preserves non-linked fields among linked ones'
   )
 
-  t.end()
 })
 
 test('parseContent returns content as-is for HTML files', (t) => {
@@ -207,13 +197,12 @@ test('parseContent returns content as-is for HTML files', (t) => {
 
   const result = parseContent(node, content)
 
-  t.equal(
+  t.is(
     result,
     content,
     'returns original HTML without parsing'
   )
 
-  t.end()
 })
 
 test('parseContent returns content as-is for HTM files', (t) => {
@@ -222,13 +211,12 @@ test('parseContent returns content as-is for HTM files', (t) => {
 
   const result = parseContent(node, content)
 
-  t.equal(
+  t.is(
     result,
     content,
     'returns original HTM without parsing'
   )
 
-  t.end()
 })
 
 test('parseContent returns content as-is for HBS files', (t) => {
@@ -237,13 +225,12 @@ test('parseContent returns content as-is for HBS files', (t) => {
 
   const result = parseContent(node, content)
 
-  t.equal(
+  t.is(
     result,
     content,
     'returns original Handlebars without parsing'
   )
 
-  t.end()
 })
 
 test('parseContent returns content as-is for HANDLEBARS files', (t) => {
@@ -252,13 +239,12 @@ test('parseContent returns content as-is for HANDLEBARS files', (t) => {
 
   const result = parseContent(node, content)
 
-  t.equal(
+  t.is(
     result,
     content,
     'returns original Handlebars without parsing'
   )
 
-  t.end()
 })
 
 test('parseContent is case-insensitive for HTML extension', (t) => {
@@ -267,13 +253,12 @@ test('parseContent is case-insensitive for HTML extension', (t) => {
 
   const result = parseContent(node, content)
 
-  t.equal(
+  t.is(
     result,
     content,
     'treats uppercase .HTML extension as non-markdown'
   )
 
-  t.end()
 })
 
 test('parseContent parses markdown for MD files', (t) => {
@@ -282,17 +267,16 @@ test('parseContent parses markdown for MD files', (t) => {
 
   const result = parseContent(node, content)
 
-  t.ok(
+  t.truthy(
     result.includes('<h1'),
     'parses markdown to HTML'
   )
 
-  t.ok(
+  t.truthy(
     result.includes('<strong>bold text</strong>'),
     'converts markdown formatting'
   )
 
-  t.end()
 })
 
 test('parseContent parses markdown for TXT files', (t) => {
@@ -301,18 +285,17 @@ test('parseContent parses markdown for TXT files', (t) => {
 
   const result = parseContent(node, content)
 
-  t.notEqual(
+  t.not(
     result,
     content,
     'parses TXT content as markdown'
   )
 
-  t.ok(
+  t.truthy(
     result.includes('<h2'),
     'converts markdown to HTML'
   )
 
-  t.end()
 })
 
 test('normalizeEntryName detects index file pattern', (t) => {
@@ -321,18 +304,17 @@ test('normalizeEntryName detects index file pattern', (t) => {
 
   const result = normalizeEntryName(fsNode, indexNode)
 
-  t.ok(
+  t.truthy(
     result.hasIndex,
     'hasIndex is true when fsNode and indexNode are different'
   )
 
-  t.equal(
+  t.is(
     result.entryName,
     'blog',
     'entryName is fsNode.name when there is an index'
   )
 
-  t.end()
 })
 
 test('normalizeEntryName detects single file pattern', (t) => {
@@ -342,18 +324,17 @@ test('normalizeEntryName detects single file pattern', (t) => {
 
   const result = normalizeEntryName(fsNode, indexNode)
 
-  t.notOk(
+  t.falsy(
     result.hasIndex,
     'hasIndex is false when fsNode and indexNode are the same reference'
   )
 
-  t.equal(
+  t.is(
     result.entryName,
     'about',
     'entryName removes extension from indexNode.name'
   )
 
-  t.end()
 })
 
 test('normalizeEntryName handles files with multiple extensions', (t) => {
@@ -363,13 +344,12 @@ test('normalizeEntryName handles files with multiple extensions', (t) => {
 
   const result = normalizeEntryName(fsNode, indexNode)
 
-  t.equal(
+  t.is(
     result.entryName,
     'archive.tar',
     'removes only the final extension'
   )
 
-  t.end()
 })
 
 test('normalizeEntryName handles files without extensions', (t) => {
@@ -379,13 +359,12 @@ test('normalizeEntryName handles files without extensions', (t) => {
 
   const result = normalizeEntryName(fsNode, indexNode)
 
-  t.equal(
+  t.is(
     result.entryName,
     'README',
     'returns name unchanged when no extension'
   )
 
-  t.end()
 })
 
 test('parseFlatData returns all data fields spread in result', (t) => {
@@ -410,7 +389,6 @@ test('parseFlatData returns all data fields spread in result', (t) => {
     'includes nested objects from data'
   )
 
-  t.end()
 })
 
 test('parseFlatData hardcodes hasIndex to false', (t) => {
@@ -418,12 +396,11 @@ test('parseFlatData hardcodes hasIndex to false', (t) => {
 
   const result = parseFlatData(data)
 
-  t.notOk(
+  t.falsy(
     result.hasIndex,
     'hasIndex is false'
   )
 
-  t.end()
 })
 
 test('parseFlatData guarantees empty title field', (t) => {
@@ -431,13 +408,12 @@ test('parseFlatData guarantees empty title field', (t) => {
 
   const result = parseFlatData(data)
 
-  t.equal(
+  t.is(
     result.title,
     '',
     'title defaults to empty string when not provided'
   )
 
-  t.end()
 })
 
 test('parseFlatData preserves provided title', (t) => {
@@ -445,13 +421,12 @@ test('parseFlatData preserves provided title', (t) => {
 
   const result = parseFlatData(data)
 
-  t.equal(
+  t.is(
     result.title,
     'My Title',
     'uses provided title'
   )
 
-  t.end()
 })
 
 test('parseFlatData generates slug from title when slug not provided', (t) => {
@@ -459,13 +434,12 @@ test('parseFlatData generates slug from title when slug not provided', (t) => {
 
   const result = parseFlatData(data)
 
-  t.equal(
+  t.is(
     result.slug,
     'hello-world-post',
     'generates slug from title'
   )
 
-  t.end()
 })
 
 test('parseFlatData preserves slug when provided', (t) => {
@@ -473,13 +447,12 @@ test('parseFlatData preserves slug when provided', (t) => {
 
   const result = parseFlatData(data)
 
-  t.equal(
+  t.is(
     result.slug,
     'custom-slug',
     'uses provided slug instead of generating from title'
   )
 
-  t.end()
 })
 
 test('parseFlatData handles empty content field', (t) => {
@@ -487,18 +460,17 @@ test('parseFlatData handles empty content field', (t) => {
 
   const result = parseFlatData(data)
 
-  t.equal(
+  t.is(
     result.contentRaw,
     '',
     'contentRaw is empty string'
   )
 
-  t.ok(
+  t.truthy(
     typeof result.content === 'string',
     'content is a string'
   )
 
-  t.end()
 })
 
 test('parseFlatData handles missing content field', (t) => {
@@ -506,18 +478,17 @@ test('parseFlatData handles missing content field', (t) => {
 
   const result = parseFlatData(data)
 
-  t.equal(
+  t.is(
     result.contentRaw,
     '',
     'contentRaw defaults to empty string'
   )
 
-  t.ok(
+  t.truthy(
     typeof result.content === 'string',
     'content is a string'
   )
 
-  t.end()
 })
 
 test('parseFlatData parses markdown content', (t) => {
@@ -525,23 +496,22 @@ test('parseFlatData parses markdown content', (t) => {
 
   const result = parseFlatData(data)
 
-  t.equal(
+  t.is(
     result.contentRaw,
     '# Heading\n\nThis is **bold**',
     'contentRaw preserves original markdown'
   )
 
-  t.ok(
+  t.truthy(
     result.content.includes('<h1'),
     'content is parsed to HTML'
   )
 
-  t.ok(
+  t.truthy(
     result.content.includes('<strong>bold</strong>'),
     'markdown formatting is converted to HTML'
   )
 
-  t.end()
 })
 
 test('parseFlatData returns separate raw and parsed content', (t) => {
@@ -550,19 +520,18 @@ test('parseFlatData returns separate raw and parsed content', (t) => {
 
   const result = parseFlatData(data)
 
-  t.notEqual(
+  t.not(
     result.contentRaw,
     result.content,
     'raw and parsed content are different'
   )
 
-  t.equal(
+  t.is(
     result.contentRaw,
     markdown,
     'raw content matches input exactly'
   )
 
-  t.end()
 })
 
 test('parseFlatData handles content with front-matter-like syntax', (t) => {
@@ -573,18 +542,17 @@ test('parseFlatData handles content with front-matter-like syntax', (t) => {
 
   const result = parseFlatData(data)
 
-  t.equal(
+  t.is(
     result.contentRaw,
     '---\nauthor: John\n---\n\nBody text',
     'does not parse front-matter, treats entire content as markdown'
   )
 
-  t.ok(
+  t.truthy(
     result.content.includes('Body text'),
     'front-matter syntax is treated as markdown content'
   )
 
-  t.end()
 })
 
 
@@ -596,18 +564,17 @@ test('parseTextEntry delegates to parseFlatData when isFlatData is true', (t) =>
 
   const result = parseTextEntry(data, null, true)
 
-  t.equal(
+  t.is(
     result.title,
     'Flat Entry',
     'returns result from parseFlatData'
   )
 
-  t.notOk(
+  t.falsy(
     result.hasIndex,
     'hasIndex is false from parseFlatData'
   )
 
-  t.end()
 })
 
 test('parseTextEntry extracts front-matter, excerpt and content', (t) => {
@@ -620,31 +587,30 @@ test('parseTextEntry extracts front-matter, excerpt and content', (t) => {
 
   const result = parseTextEntry(fsNode, indexNode, false)
 
-  t.equal(
+  t.is(
     result.title,
     'My Post',
     'uses title from front-matter'
   )
 
-  t.equal(
+  t.is(
     result.author,
     'John',
     'includes custom attributes from front-matter'
   )
 
-  t.equal(
+  t.is(
     result.excerpt.trim(),
     '<p>Useful text</p>',
     'extracts excerpt from content using --- delimiters'
   )
 
-  t.equal(
+  t.is(
     result.content.trim(),
     '<p>Body text</p>',
     'extracts content'
   )
 
-  t.end()
 })
 
 test('parseTextEntry uses entryName when title is missing from front-matter', (t) => {
@@ -657,13 +623,12 @@ test('parseTextEntry uses entryName when title is missing from front-matter', (t
 
   const result = parseTextEntry(fsNode, indexNode, false)
 
-  t.equal(
+  t.is(
     result.title,
     'guide',
     'falls back to entryName when title not in front-matter'
   )
 
-  t.end()
 })
 
 test('parseTextEntry uses slug from front-matter when provided', (t) => {
@@ -676,13 +641,12 @@ test('parseTextEntry uses slug from front-matter when provided', (t) => {
 
   const result = parseTextEntry(fsNode, indexNode, false)
 
-  t.equal(
+  t.is(
     result.slug,
     'custom-slug',
     'uses slug from front-matter attributes'
   )
 
-  t.end()
 })
 
 test('parseTextEntry generates slug from entryName when not in front-matter', (t) => {
@@ -695,13 +659,12 @@ test('parseTextEntry generates slug from entryName when not in front-matter', (t
 
   const result = parseTextEntry(fsNode, indexNode, false)
 
-  t.equal(
+  t.is(
     result.slug,
     'my-post',
     'generates slug from entryName'
   )
 
-  t.end()
 })
 
 test('parseTextEntry spreads fsNode properties', (t) => {
@@ -718,7 +681,7 @@ test('parseTextEntry spreads fsNode properties', (t) => {
 
   const result = parseTextEntry(fsNode, indexNode, false)
 
-  t.equal(
+  t.is(
     result.custom,
     'custom-value',
     'includes custom fsNode properties'
@@ -730,7 +693,6 @@ test('parseTextEntry spreads fsNode properties', (t) => {
     'includes nested fsNode properties'
   )
 
-  t.end()
 })
 
 test('parseTextEntry omits children from fsNode', (t) => {
@@ -746,12 +708,11 @@ test('parseTextEntry omits children from fsNode', (t) => {
 
   const result = parseTextEntry(fsNode, indexNode, false)
 
-  t.notOk(
+  t.falsy(
     result.children,
     'children property is omitted from result'
   )
 
-  t.end()
 })
 
 test('parseTextEntry handles empty front-matter body', (t) => {
@@ -764,18 +725,17 @@ test('parseTextEntry handles empty front-matter body', (t) => {
 
   const result = parseTextEntry(fsNode, indexNode, false)
 
-  t.equal(
+  t.is(
     result.contentRaw,
     '',
     'contentRaw is empty string when body is missing'
   )
 
-  t.ok(
+  t.truthy(
     typeof result.content === 'string',
     'content is still a string'
   )
 
-  t.end()
 })
 
 test('parseTextEntry parses content based on file extension', (t) => {
@@ -788,12 +748,11 @@ test('parseTextEntry parses content based on file extension', (t) => {
 
   const result = parseTextEntry(fsNode, indexNode, false)
 
-  t.ok(
+  t.truthy(
     result.content.includes('<h1'),
     'markdown is parsed to HTML for .md extension'
   )
 
-  t.end()
 })
 
 test('parseTextEntry returns HTML as-is for handlebars files', (t) => {
@@ -806,13 +765,12 @@ test('parseTextEntry returns HTML as-is for handlebars files', (t) => {
 
   const result = parseTextEntry(fsNode, indexNode, false)
 
-  t.equal(
+  t.is(
     result.content,
     '{{#if show}}Content _and_ bla bla{{/if}}',
     'handlebars content is not parsed as markdown'
   )
 
-  t.end()
 })
 
 test('parseTextEntry detects folder with index file pattern', (t) => {
@@ -825,22 +783,21 @@ test('parseTextEntry detects folder with index file pattern', (t) => {
 
   const result = parseTextEntry(fsNode, indexNode, false)
 
-  t.ok(
+  t.truthy(
     result.hasIndex,
     'hasIndex is true for folder with index file'
   )
 
-  t.equal(
+  t.is(
     result.title,
     'Blog',
     'uses front-matter title'
   )
 
-  t.equal(
+  t.is(
     result.custom,
     'folderProp',
     'includes folder properties'
   )
 
-  t.end()
 })

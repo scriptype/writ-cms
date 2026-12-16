@@ -1,4 +1,4 @@
-const test = require('tape')
+const test = require('ava')
 const fs = require('fs/promises')
 const os = require('os')
 const path = require('path')
@@ -22,7 +22,7 @@ test('contentRootPath requires a root directory', async (t) => {
     await contentRootPath()
     t.fail('should have thrown an error')
   } catch (error) {
-    t.equal(
+    t.is(
       error.message,
       'rootDirectory is a required parameter',
       'rejects missing root directory'
@@ -39,7 +39,7 @@ test('contentRootPath uses an existing content directory', async (t) => {
 
   const rootPath = await contentRootPath(rootDirectory, contentDirectory)
 
-  t.equal(rootPath, expectedPath, 'returns the content directory path')
+  t.is(rootPath, expectedPath, 'returns the content directory path')
 
   await fs.rm(rootDirectory, { recursive: true })
 })
@@ -49,7 +49,7 @@ test('contentRootPath falls back to the root directory', async (t) => {
 
   const rootPath = await contentRootPath(rootDirectory, 'missing-content')
 
-  t.equal(rootPath, rootDirectory, 'returns the root directory')
+  t.is(rootPath, rootDirectory, 'returns the root directory')
 
   await fs.rm(rootDirectory, { recursive: true })
 })
@@ -62,7 +62,7 @@ test('readFileContent reads UTF-8 file content', async (t) => {
 
   const content = await readFileContent(filePath)
 
-  t.equal(content, 'Hello, world!', 'returns the file content')
+  t.is(content, 'Hello, world!', 'returns the file content')
 
   await fs.rm(directory, { recursive: true })
 })
@@ -87,8 +87,6 @@ test('omitResolvedLinks removes resolved links recursively', (t) => {
     },
     'removes both link property names at every depth'
   )
-
-  t.end()
 })
 
 test('omitResolvedLinks does not mutate its source object', (t) => {
@@ -111,8 +109,6 @@ test('omitResolvedLinks does not mutate its source object', (t) => {
     },
     'leaves resolved links on the source object'
   )
-
-  t.end()
 })
 
 test('replaceFilename retains the directory and replaces the basename', (t) => {
@@ -121,13 +117,11 @@ test('replaceFilename retains the directory and replaces the basename', (t) => {
     path.join('unrelated', 'new-name.md')
   )
 
-  t.equal(
+  t.is(
     result,
     path.join('content', 'new-name.md'),
     'uses the old path directory and new path basename'
   )
-
-  t.end()
 })
 
 test('getRelativePath resolves paths from the content root', async (t) => {
@@ -143,7 +137,7 @@ test('getRelativePath resolves paths from the content root', async (t) => {
     entryPath
   )
 
-  t.equal(
+  t.is(
     relativePath,
     path.join('nested', 'entry.md'),
     'returns a path relative to the content root'
@@ -161,7 +155,7 @@ test('getRelativePath uses the root when content directory is absent', async (t)
     entryPath
   )
 
-  t.equal(
+  t.is(
     relativePath,
     path.join('nested', 'entry.md'),
     'returns a path relative to the fallback content root'
@@ -182,7 +176,7 @@ test('validatePath accepts descendants of the content root', async (t) => {
     path.join(contentRoot, 'entry.md')
   )
 
-  t.ok(isValid, 'accepts a path inside the content root')
+  t.true(isValid, 'accepts a path inside the content root')
 
   await fs.rm(rootDirectory, { recursive: true })
 })
@@ -199,7 +193,7 @@ test('validatePath rejects the content root itself', async (t) => {
     contentRoot
   )
 
-  t.notOk(isValid, 'rejects the content root')
+  t.false(isValid, 'rejects the content root')
 
   await fs.rm(rootDirectory, { recursive: true })
 })
@@ -216,7 +210,7 @@ test('validatePath rejects paths outside the content root', async (t) => {
     path.join(rootDirectory, 'outside.md')
   )
 
-  t.notOk(isValid, 'rejects a path outside the content root')
+  t.false(isValid, 'rejects a path outside the content root')
 
   await fs.rm(rootDirectory, { recursive: true })
 })
@@ -229,7 +223,7 @@ test('validatePath accepts a root child when content directory is absent', async
     path.join(rootDirectory, 'entry.md')
   )
 
-  t.ok(isValid, 'accepts a direct child of the fallback content root')
+  t.true(isValid, 'accepts a direct child of the fallback content root')
 
   await fs.rm(rootDirectory, { recursive: true })
 })
@@ -270,8 +264,6 @@ test('attachment helpers return no operations for empty lists', (t) => {
     [],
     'deleteAttachments returns no operations'
   )
-
-  t.end()
 })
 
 test('deleteAttachments removes every named attachment', async (t) => {

@@ -1,4 +1,4 @@
-const test = require('tape')
+const test = require('ava')
 const ImmutableStack = require('./ImmutableStack')
 const {
   findLinkedNode,
@@ -30,76 +30,64 @@ function makeNode({ slug, context = [], ...extras } = {}) {
   return node
 }
 
-test('findLinkedNode', t => {
-  t.test('returns undefined when no nodes match', t => {
+test("findLinkedNode / returns undefined when no nodes match", t => {
     const source = makeNode({ slug: 'source' })
     const result = findLinkedNode(source, [], ['target'])
-    t.equal(result, undefined, 'no match in empty list')
-    t.end()
+    t.is(result, undefined, 'no match in empty list')
   })
 
-  t.test('returns the single match', t => {
+test("findLinkedNode / returns the single match", t => {
     const source = makeNode({ slug: 'source' })
     const target = makeNode({ slug: 'target' })
     const result = findLinkedNode(source, [target], ['target'])
-    t.equal(result, target, 'returns the only matching node')
-    t.end()
+    t.is(result, target, 'returns the only matching node')
   })
 
-  t.test('matches case-insensitively', t => {
+test("findLinkedNode / matches case-insensitively", t => {
     const source = makeNode({ slug: 'source' })
     const target = makeNode({ slug: 'my-post' })
     const result = findLinkedNode(source, [target], ['My-Post'])
-    t.equal(result, target, 'matches regardless of case')
-    t.end()
+    t.is(result, target, 'matches regardless of case')
   })
 
-  t.test('does not mutate the linkPath argument', t => {
+test("findLinkedNode / does not mutate the linkPath argument", t => {
     const source = makeNode({ slug: 'source' })
     const target = makeNode({ slug: 'leaf' })
     const linkPath = ['parent', 'leaf']
     findLinkedNode(source, [target], linkPath)
     t.deepEqual(linkPath, ['parent', 'leaf'], 'linkPath is unchanged')
-    t.end()
   })
 
-  t.test('falls back to closest node with multiple matches', t => {
+test("findLinkedNode / falls back to closest node with multiple matches", t => {
     const blogContext = [{ slug: 'blog' }]
     const newsContext = [{ slug: 'news' }]
     const source = makeNode({ slug: 'source', context: blogContext })
     const far = makeNode({ slug: 'post', context: newsContext })
     const close = makeNode({ slug: 'post', context: blogContext })
     const result = findLinkedNode(source, [far, close], ['post'])
-    t.equal(result, close, 'picks the node sharing more context')
-    t.end()
+    t.is(result, close, 'picks the node sharing more context')
   })
 
-  t.test('disambiguates by ancestor path', t => {
+test("findLinkedNode / disambiguates by ancestor path", t => {
     const blogContext = [{ slug: 'blog' }]
     const newsContext = [{ slug: 'news' }]
     const source = makeNode({ slug: 'source' })
     const blogPost = makeNode({ slug: 'post', context: blogContext })
     const newsPost = makeNode({ slug: 'post', context: newsContext })
     const result = findLinkedNode(source, [blogPost, newsPost], ['blog', 'post'])
-    t.equal(result, blogPost, 'matches the node whose context contains the ancestor')
-    t.end()
+    t.is(result, blogPost, 'matches the node whose context contains the ancestor')
   })
 
-  t.test('ancestor disambiguation is case-insensitive', t => {
+test("findLinkedNode / ancestor disambiguation is case-insensitive", t => {
     const context = [{ slug: 'blog' }]
     const source = makeNode({ slug: 'source' })
     const blogPost = makeNode({ slug: 'post', context })
     const newsPost = makeNode({ slug: 'post', context: [{ slug: 'news' }] })
     const result = findLinkedNode(source, [blogPost, newsPost], ['Blog', 'post'])
-    t.equal(result, blogPost, 'ancestor match ignores case')
-    t.end()
+    t.is(result, blogPost, 'ancestor match ignores case')
   })
 
-  t.end()
-})
-
-test('findClosestNode', t => {
-  t.test('returns undefined when candidates are tied', t => {
+test("findClosestNode / returns undefined when candidates are tied", t => {
     const source = makeNode({
       slug: 'source',
       context: [{ slug: 'root' }, { slug: 'blog' }]
@@ -113,11 +101,10 @@ test('findClosestNode', t => {
       context: [{ slug: 'root' }, { slug: 'b' }]
     })
     const result = findClosestNode(source, [candidateA, candidateB])
-    t.equal(result, undefined, 'gives up when tied')
-    t.end()
+    t.is(result, undefined, 'gives up when tied')
   })
 
-  t.test('picks candidate with deepest shared context', t => {
+test("findClosestNode / picks candidate with deepest shared context", t => {
     const source = makeNode({
       slug: 'source',
       context: [{ slug: 'root' }, { slug: 'blog' }]
@@ -131,11 +118,10 @@ test('findClosestNode', t => {
       context: [{ slug: 'root' }, { slug: 'blog' }]
     })
     const result = findClosestNode(source, [shallow, deep])
-    t.equal(result, deep, 'higher overlap score wins')
-    t.end()
+    t.is(result, deep, 'higher overlap score wins')
   })
 
-  t.test('ignores out-of-order matches after a break in the path', t => {
+test("findClosestNode / ignores out-of-order matches after a break in the path", t => {
     const source = makeNode({
       slug: 'source',
       context: [
@@ -161,75 +147,67 @@ test('findClosestNode', t => {
       source,
       [moreScatteredMatches, fewerContiguousMatches]
     )
-    t.equal(
+    t.is(
       result,
       fewerContiguousMatches,
       'contiguous path from root beats scattered matches'
     )
-    t.end()
   })
 
-  t.end()
-})
-
-test('addLinkBack', t => {
-  t.test('creates relation for schema-less node', t => {
+test("addLinkBack / creates relation for schema-less node", t => {
     const source = makeNode({ slug: 'source' })
     const target = makeNode({ slug: 'target' })
     addLinkBack(source, target, 'author')
-    t.equal(
+    t.is(
       source.links.relations.length,
       1,
       'one relation created'
     )
 
-    t.equal(
+    t.is(
       source.links.relations[0].key,
       'author',
       'relation has correct key'
     )
 
-    t.equal(
+    t.is(
       source.links.relations[0].entries[0],
       target,
       'relation contains the target node'
     )
-    t.end()
   })
 
-  t.test('appends to existing relation with same key', t => {
+test("addLinkBack / appends to existing relation with same key", t => {
     const source = makeNode({ slug: 'source' })
     const targetA = makeNode({ slug: 'a' })
     const targetB = makeNode({ slug: 'b' })
     addLinkBack(source, targetA, 'tag')
     addLinkBack(source, targetB, 'tag')
-    t.equal(
+    t.is(
       source.links.relations.length,
       1,
       'still one relation'
     )
 
-    t.equal(
+    t.is(
       source.links.relations[0].entries.length,
       2,
       'two entries under same key'
     )
-    t.end()
   })
 
-  t.test('creates separate relations for different keys', t => {
+test("addLinkBack / creates separate relations for different keys", t => {
     const source = makeNode({ slug: 'source' })
     addLinkBack(source, makeNode({ slug: 'a' }), 'author')
     addLinkBack(source, makeNode({ slug: 'b' }), 'tag')
-    t.equal(
+    t.is(
       source.links.relations.length,
       2,
       'two distinct relations'
     )
-    t.end()
   })
 
-  t.test('adds link via schema for single-value attribute', t => {
+test("addLinkBack / adds link via schema for single-value attribute", t => {
     const source = makeNode({
       slug: 'alice',
       contentType: 'Person',
@@ -245,7 +223,7 @@ test('addLinkBack', t => {
       contentType: 'Person'
     })
     addLinkBack(source, target, 'twin')
-    t.equal(source.getLinks().length, 1, 'one link added')
+    t.is(source.getLinks().length, 1, 'one link added')
 
     t.deepEqual(
       source.getLinks()[0].keyPath,
@@ -253,15 +231,14 @@ test('addLinkBack', t => {
       'keyPath matches schema attribute name'
     )
 
-    t.equal(
+    t.is(
       source.getLinks()[0].node.slug,
       'bob',
       'back-link points to the target node'
     )
-    t.end()
   })
 
-  t.test('adds link via schema for array attribute', t => {
+test("addLinkBack / adds link via schema for array attribute", t => {
     const source = makeNode({
       slug: 'alice',
       contentType: 'Person',
@@ -276,23 +253,22 @@ test('addLinkBack', t => {
     const targetB = makeNode({ slug: 'second-post', contentType: 'Article' })
     addLinkBack(source, targetA, 'author')
     addLinkBack(source, targetB, 'author')
-    t.equal(source.getLinks().length, 2, 'two links added')
+    t.is(source.getLinks().length, 2, 'two links added')
 
-    t.equal(
+    t.is(
       source.getLinks()[0].node.slug,
       'first-post',
       'first article linked at index 0'
     )
 
-    t.equal(
+    t.is(
       source.getLinks()[1].node.slug,
       'second-post',
       'second article linked at index 1'
     )
-    t.end()
   })
 
-  t.test('skips when schema attribute does not match', t => {
+test("addLinkBack / skips when schema attribute does not match", t => {
     const source = makeNode({
       slug: 'alice',
       contentType: 'Person',
@@ -308,22 +284,16 @@ test('addLinkBack', t => {
       contentType: 'Article'
     })
     addLinkBack(source, target, 'reviewer')
-    t.equal(source.getLinks().length, 0, 'no links added')
-    t.end()
+    t.is(source.getLinks().length, 0, 'no links added')
   })
 
-  t.end()
-})
-
-test('serializeLinks', t => {
-  t.test('returns empty object when no links', t => {
+test("serializeLinks / returns empty object when no links", t => {
     const node = makeNode({ slug: 'source' })
     const result = serializeLinks(node)
     t.deepEqual(result, {}, 'empty with no links')
-    t.end()
   })
 
-  t.test('serializes single-level keyPath', t => {
+test("serializeLinks / serializes single-level keyPath", t => {
     const node = makeNode({ slug: 'source' })
     node.addLink(['author'], { title: 'Alice' })
     const result = serializeLinks(node)
@@ -332,10 +302,9 @@ test('serializeLinks', t => {
       { author: { title: 'Alice' } },
       'sets value at key'
     )
-    t.end()
   })
 
-  t.test('serializes nested keyPath', t => {
+test("serializeLinks / serializes nested keyPath", t => {
     const node = makeNode({ slug: 'source' })
     node.addLink(['tags', 0], { title: 'js' })
     node.addLink(['tags', 1], { title: 'node' })
@@ -345,31 +314,25 @@ test('serializeLinks', t => {
       { tags: [{ title: 'js' }, { title: 'node' }] },
       'builds array from indexed keyPaths'
     )
-    t.end()
   })
 
-  t.end()
-})
-
-test('resolveLinks', t => {
-  t.test('resolves single-value link', t => {
+test("resolveLinks / resolves single-value link", t => {
     const target = makeNode({ slug: 'target' })
     const node = makeNode({
       slug: 'source',
       author: { linkPath: ['target'] }
     })
     resolveLinks(node, [target])
-    t.equal(node.getLinks().length, 1, 'link added to source')
+    t.is(node.getLinks().length, 1, 'link added to source')
 
-    t.equal(
+    t.is(
       node.getLinks()[0].node.slug,
       'target',
       'linked node is the resolved target'
     )
-    t.end()
   })
 
-  t.test('resolves array of links', t => {
+test("resolveLinks / resolves array of links", t => {
     const tagA = makeNode({ slug: 'js' })
     const tagB = makeNode({ slug: 'node' })
     const node = makeNode({
@@ -380,34 +343,32 @@ test('resolveLinks', t => {
       ]
     })
     resolveLinks(node, [tagA, tagB])
-    t.equal(node.getLinks().length, 2, 'both links resolved')
+    t.is(node.getLinks().length, 2, 'both links resolved')
 
-    t.equal(
+    t.is(
       node.getLinks()[0].node.slug,
       'js',
       'first link resolves to js'
     )
 
-    t.equal(
+    t.is(
       node.getLinks()[1].node.slug,
       'node',
       'second link resolves to node'
     )
-    t.end()
   })
 
-  t.test('skips non-link properties', t => {
+test("resolveLinks / skips non-link properties", t => {
     const node = makeNode({
       slug: 'source',
       title: 'Hello',
       count: 42
     })
     resolveLinks(node, [])
-    t.equal(node.getLinks().length, 0, 'no links created for plain properties')
-    t.end()
+    t.is(node.getLinks().length, 0, 'no links created for plain properties')
   })
 
-  t.test('skips array items without linkPath', t => {
+test("resolveLinks / skips array items without linkPath", t => {
     const target = makeNode({ slug: 'found' })
     const node = makeNode({
       slug: 'source',
@@ -417,25 +378,20 @@ test('resolveLinks', t => {
       ]
     })
     resolveLinks(node, [target])
-    t.equal(node.getLinks().length, 1, 'only the link item resolved')
+    t.is(node.getLinks().length, 1, 'only the link item resolved')
 
-    t.equal(
+    t.is(
       node.getLinks()[0].node.slug,
       'found',
       'resolved the link item'
     )
-    t.end()
   })
 
-  t.test('skips when linked node not found', t => {
+test("resolveLinks / skips when linked node not found", t => {
     const node = makeNode({
       slug: 'source',
       author: { linkPath: ['nonexistent'] }
     })
     resolveLinks(node, [])
-    t.equal(node.getLinks().length, 0, 'no links when target missing')
-    t.end()
+    t.is(node.getLinks().length, 0, 'no links when target missing')
   })
-
-  t.end()
-})

@@ -9,11 +9,14 @@
   "scripts": {
     "start": "node src/ssg",
     "hookup": "husky install",
-    "tape": "tape \"src/**/*.spec.js\" \"src/ssg/e2e-tests/**/*.test.js\" | tap-nyan",
-    "tape:ci": "tape \"src/**/*.spec.js\" \"src/ssg/e2e-tests/**/*.test.js\" | tap-spec",
-    "test": "nyc --reporter=text-summary npm run tape",
-    "test:ci": "nyc --reporter=lcov npm run tape:ci",
-    "test:watch": "nodemon --watch src --ext js,hbs --exec npm run tape"
+    "test": "nyc --reporter=text-summary ava --tap | tap-nyan",
+    "test:ci": "nyc --reporter=lcov ava --tap | tap-spec",
+    "test:watch": "nodemon --watch src --ext js,hbs --exec \"ava --tap | tap-nyan\""
+  },
+  "ava": {
+    "ignore": [
+      "src/ssg/old-tests/**"
+    ]
   },
   "nyc": {
     "all": true,
@@ -52,6 +55,7 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
+    "ava": "^7.0.0",
     "cheerio": "^1.1.2",
     "eslint": "^10.4.1",
     "globals": "^17.6.0",
