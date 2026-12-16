@@ -155,7 +155,7 @@ test("E2E Magazine - Category Pages / Verify individual category pages", async t
 
       if (category.content) {
         const contentElement = $('[data-content]')
-        t.truthy(
+        t.true(
           contentElement.html().includes(category.content),
           `${collection.slug}/${categoryPath} contains category content`
         )
@@ -188,7 +188,7 @@ test("E2E Magazine - Category Pages / Verify individual category pages", async t
         })
       })
 
-      t.truthy(
+      t.true(
         allUsedFacetsLinked,
         `${collection.slug}/${categoryPath} displays all used facets with correct links`
       )
@@ -204,7 +204,7 @@ test("E2E Magazine - Category Pages / Verify individual category pages", async t
         })
       })
 
-      t.truthy(
+      t.true(
         noUnusedFacetsLinked,
         `${collection.slug}/${categoryPath} does not display unused facets`
       )
@@ -219,7 +219,7 @@ test("E2E Magazine - Category Pages / Verify individual category pages", async t
         })
       })
 
-      t.truthy(
+      t.true(
         allPostsLinked,
         `${collection.slug}/${categoryPath} displays all posts with correct links`
       )
@@ -236,7 +236,7 @@ test("E2E Magazine - Category Pages / Verify individual category pages", async t
           }
         )
 
-        t.truthy(
+        t.true(
           directSubcategoriesPresent,
           `${collection.slug}/${categoryPath} displays all direct subcategories with correct links`
         )
@@ -254,7 +254,7 @@ test("E2E Magazine - Category Pages / Verify individual category pages", async t
           }
         )
 
-        t.truthy(
+        t.true(
           allSubcategoryPostsDisplayed,
           `${collection.slug}/${categoryPath} displays all posts from direct subcategories`
         )
@@ -473,7 +473,7 @@ test("E2E Magazine - Category Pages / Verify category facet browse pages", async
           })
         })
 
-        t.truthy(
+        t.true(
           allUsedFacetsListed,
           `${collection.slug}/${categoryPath}/by lists all used facets`
         )
@@ -488,7 +488,7 @@ test("E2E Magazine - Category Pages / Verify category facet browse pages", async
           return facetCount === 1
         })
 
-        t.truthy(
+        t.true(
           facetCountsCorrect,
           `${collection.slug}/${categoryPath}/by lists each facet exactly once`
         )
@@ -552,7 +552,7 @@ test("E2E Magazine - Category Pages / Verify category facetName pages", async t 
             }
           )
 
-          t.truthy(
+          t.true(
             allValuesPresent,
             `${collection.slug}/${categoryPath}/by/${facetName} lists all expected facet values`
           )
@@ -568,7 +568,7 @@ test("E2E Magazine - Category Pages / Verify category facetName pages", async t 
             }
           )
 
-          t.truthy(
+          t.true(
             facetValuesAreUnique,
             `${collection.slug}/${categoryPath}/by/${facetName} lists each facet value exactly once`
           )
@@ -655,7 +655,7 @@ test("E2E Magazine - Category Pages / Verify category facetValue pages", async t
               })
             })
 
-            t.truthy(
+            t.true(
               allPostsPresent,
               `${collection.slug}/${categoryPath}/by/${facetName}/${facetValueSlug} lists all posts with this facet value`
             )
@@ -668,7 +668,7 @@ test("E2E Magazine - Category Pages / Verify category facetValue pages", async t
               })
             })
 
-            t.truthy(
+            t.true(
               allPostsHaveValidLinks,
               `${collection.slug}/${categoryPath}/by/${facetName}/${facetValueSlug} posts have correct links`
             )
@@ -715,8 +715,7 @@ test("E2E Magazine - Category Pages / Verify no category facet pages for categor
         )
       } catch (err) {
         if (err.code === 'ENOENT') {
-          t.truthy(
-            true,
+          t.pass(
             `${collection.slug}/${categoryPath}/by directory does not exist when no facets are used`
           )
         } else {

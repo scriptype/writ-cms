@@ -101,7 +101,7 @@ test("E2E Magazine - Collection Pages / Verify individual collection pages", asy
 
       if (collection.content) {
         const contentElement = $('[data-content]')
-        t.truthy(
+        t.true(
           contentElement.html().includes(collection.content),
           `${collection.slug} contains collection content`
         )
@@ -215,7 +215,7 @@ test("E2E Magazine - Collection Pages / Verify individual collection pages", asy
         })
       })
 
-      t.truthy(
+      t.true(
         allUsedFacetsLinked,
         `${collection.slug} displays all used facets with correct links`
       )
@@ -230,7 +230,7 @@ test("E2E Magazine - Collection Pages / Verify individual collection pages", asy
         })
       })
 
-      t.truthy(
+      t.true(
         noUnusedFacetsLinked,
         `${collection.slug} does not display unused facets`
       )
@@ -249,7 +249,7 @@ test("E2E Magazine - Collection Pages / Verify individual collection pages", asy
         })
       })
 
-      t.truthy(
+      t.true(
         allPostsLinked,
         `${collection.slug} displays all posts with correct links`
       )
@@ -268,7 +268,7 @@ test("E2E Magazine - Collection Pages / Verify individual collection pages", asy
           })
         })
 
-        t.truthy(
+        t.true(
           allCategoriesLinked,
           `${collection.slug} displays all top-level categories with correct links`
         )
@@ -283,7 +283,7 @@ test("E2E Magazine - Collection Pages / Verify individual collection pages", asy
           })
         })
 
-        t.truthy(
+        t.true(
           topLevelCategoryPostsPresent,
           `${collection.slug} displays all top-level category posts with correct links`
         )
@@ -337,7 +337,7 @@ test("E2E Magazine - Collection Pages / Verify facet browse pages", async t => {
         })
       })
 
-      t.truthy(
+      t.true(
         allUsedFacetsListed,
         `${collection.slug} /by page lists all used facets`
       )
@@ -352,7 +352,7 @@ test("E2E Magazine - Collection Pages / Verify facet browse pages", async t => {
         return facetCount === 1
       })
 
-      t.truthy(
+      t.true(
         facetCountsCorrect,
         `${collection.slug} /by page lists each facet exactly once`
       )
@@ -374,7 +374,7 @@ test("E2E Magazine - Collection Pages / Verify facet browse pages", async t => {
         })
       })
 
-      t.truthy(
+      t.true(
         allExpectedValuesPresent,
         `${collection.slug} /by page displays all expected facet values`
       )
@@ -388,7 +388,7 @@ test("E2E Magazine - Collection Pages / Verify facet browse pages", async t => {
         })
       })
 
-      t.truthy(
+      t.true(
         facetValuesAreUnique,
         `${collection.slug} /by page displays each facet value exactly once`
       )
@@ -400,7 +400,7 @@ test("E2E Magazine - Collection Pages / Verify facet browse pages", async t => {
         !allLinkTexts.includes(facet)
       )
 
-      t.truthy(
+      t.true(
         noUnusedFacetsRendered,
         `${collection.slug} /by page does not display unused facets`
       )
@@ -461,7 +461,7 @@ test("E2E Magazine - Collection Pages / Verify facetName pages", async t => {
           }
         )
 
-        t.truthy(
+        t.true(
           allValuesPresent,
           `${collection.slug} /by/${facetName} lists all expected facet values`
         )
@@ -477,7 +477,7 @@ test("E2E Magazine - Collection Pages / Verify facetName pages", async t => {
           }
         )
 
-        t.truthy(
+        t.true(
           facetValuesAreUnique,
           `${collection.slug} /by/${facetName} lists each facet value exactly once`
         )
@@ -508,7 +508,7 @@ test("E2E Magazine - Collection Pages / Verify facetName pages", async t => {
           })
         })
 
-        t.truthy(
+        t.true(
           allPostsHaveValidLinks,
           `${collection.slug} /by/${facetName} posts have correct links`
         )
@@ -595,7 +595,7 @@ test("E2E Magazine - Collection Pages / Verify facetValue pages", async t => {
             })
           })
 
-          t.truthy(
+          t.true(
             allPostsPresent,
             `${collection.slug} /by/${facetName}/${facetValueSlug} lists all posts with this facet value`
           )

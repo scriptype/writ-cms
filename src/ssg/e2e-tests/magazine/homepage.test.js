@@ -49,13 +49,13 @@ test('E2E Magazine - Homepage', async t => {
 
   const pageTitle = $('title').text()
 
-  t.truthy(
+  t.true(
     pageTitle.includes(FIXTURE_CONTENT_MODEL.homepage.title) &&
     pageTitle.includes(FIXTURE_SETTINGS.title),
     'page title contains both homepage title and site title'
   )
 
-  t.truthy(
+  t.true(
     indexHtmlContent.includes(FIXTURE_CONTENT_MODEL.homepage.content),
     'index.html contains homepage content'
   )
@@ -66,7 +66,7 @@ test('E2E Magazine - Homepage', async t => {
     collection => outputDirContents.includes(collection.slug)
   )
 
-  t.truthy(
+  t.true(
     hasIndexHtml && hasCollectionDirectories,
     'output directory has index.html and all collections'
   )
@@ -91,7 +91,7 @@ test('E2E Magazine - Homepage', async t => {
       })
     })
 
-  t.truthy(allCollectionsLinked, 'all collections have title links')
+  t.true(allCollectionsLinked, 'all collections have title links')
 
   const allFacetNameLinks = $('[data-facet-name-link]').toArray()
 
@@ -134,7 +134,7 @@ test('E2E Magazine - Homepage', async t => {
     return allUsedFacetsFound && !!facetBrowseLink
   })
 
-  t.truthy(facetsListed, 'collections with facets have all facets and browse link')
+  t.true(facetsListed, 'collections with facets have all facets and browse link')
 
   const postLinks = $('[data-post-link]').toArray()
   const allPosts = FIXTURE_CONTENT_MODEL.collections.flatMap(collection =>
@@ -158,7 +158,7 @@ test('E2E Magazine - Homepage', async t => {
     })
   })
 
-  t.truthy(allPostsListed, 'all posts are listed')
+  t.true(allPostsListed, 'all posts are listed')
 
   const subpageLinks = $('[data-subpage-link]').toArray()
 
@@ -176,7 +176,7 @@ test('E2E Magazine - Homepage', async t => {
     })
   })
 
-  t.truthy(allSubpagesListed, 'all subpages are listed')
+  t.true(allSubpagesListed, 'all subpages are listed')
 
   const assetLinks = $('[data-asset-link]').toArray()
 
@@ -194,7 +194,7 @@ test('E2E Magazine - Homepage', async t => {
     })
   })
 
-  t.truthy(allAssetsListed, 'all assets are listed')
+  t.true(allAssetsListed, 'all assets are listed')
 
   t.teardown(async () => {
     if (testDir) {

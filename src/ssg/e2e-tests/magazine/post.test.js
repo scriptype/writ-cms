@@ -100,7 +100,7 @@ test("E2E Magazine - Post Pages / Verify post pages render with correct content 
         const contentElement = $('[data-content]')
 
         if (post.content) {
-          t.truthy(
+          t.true(
             contentElement.html().includes(post.content),
             `${post.permalink} renders post content`
           )
@@ -145,7 +145,7 @@ test("E2E Magazine - Post Pages / Verify post pages render with correct content 
           })
         })
 
-        t.truthy(
+        t.true(
           allCategoryLinksPresent,
           `${post.permalink} has breadcrumb links to all categories`
         )
@@ -179,7 +179,7 @@ test("E2E Magazine - Post Pages / Verify Person post related content links", asy
             })
           })
 
-          t.truthy(
+          t.true(
             allDemosLinked,
             `${post.permalink} displays all demos with correct links`
           )
@@ -195,7 +195,7 @@ test("E2E Magazine - Post Pages / Verify Person post related content links", asy
             })
           })
 
-          t.truthy(
+          t.true(
             allArticlesLinked,
             `${post.permalink} displays all articles with correct links`
           )
@@ -211,7 +211,7 @@ test("E2E Magazine - Post Pages / Verify Person post related content links", asy
             })
           })
 
-          t.truthy(
+          t.true(
             allBooksLinked,
             `${post.permalink} displays all books with correct links`
           )
@@ -227,7 +227,7 @@ test("E2E Magazine - Post Pages / Verify Person post related content links", asy
             })
           })
 
-          t.truthy(
+          t.true(
             allEventsLinked,
             `${post.permalink} displays all events with correct links`
           )
@@ -239,7 +239,7 @@ test("E2E Magazine - Post Pages / Verify Person post related content links", asy
           const linkHref = $(twinLink).attr('href')
           const twinLinked = linkText === post.twin.title && linkHref === post.twin.permalink
 
-          t.truthy(
+          t.true(
             twinLinked,
             `${post.permalink} displays twin with correct link`
           )
@@ -301,7 +301,7 @@ test("E2E Magazine - Post Pages / Verify Demo post code link", async t => {
         const $ = load(postHtml)
         const codeLink = $('[data-code-link]')
 
-        t.truthy(
+        t.true(
           codeLink.text().includes(post.code.title),
           `${post.permalink} code link has correct title`
         )
@@ -312,7 +312,7 @@ test("E2E Magazine - Post Pages / Verify Demo post code link", async t => {
           `${post.permalink} code link has correct href`
         )
 
-        t.truthy(
+        t.true(
           codeLink.text().includes(post.code.content),
           `${post.permalink} code link has correct content`
         )
@@ -367,7 +367,7 @@ test("E2E Magazine - Post Pages / Verify custom template rendering", async t => 
       try {
         const postHtml = await readFile(postPath, { encoding: 'utf-8' })
 
-        t.truthy(
+        t.true(
           postHtml.includes('mmkaaay?'),
           `${post.permalink} renders custom template content`
         )
@@ -408,7 +408,7 @@ test("E2E Magazine - Post Pages / Verify previous/next post links", async t => {
             `${post.permalink} previous post link has correct href`
           )
         } else {
-          t.truthy(
+          t.true(
             postHtml.includes('this is the first post!'),
             `${post.permalink} displays first post message`
           )
@@ -431,7 +431,7 @@ test("E2E Magazine - Post Pages / Verify previous/next post links", async t => {
             `${post.permalink} next post link has correct href`
           )
         } else {
-          t.truthy(
+          t.true(
             postHtml.includes('this is the last post!'),
             `${post.permalink} displays last post message`
           )

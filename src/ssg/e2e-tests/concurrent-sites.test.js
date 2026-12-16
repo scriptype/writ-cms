@@ -164,7 +164,7 @@ test('Concurrent CMS sites remain isolated', async t => {
           contents.some(content => content.includes(otherSite.content))
       })
 
-      t.truthy(
+      t.true(
         containsOwnContent && !containsOtherContent,
         `site ${site.siteNumber} contains only its own post content`
       )
@@ -182,7 +182,7 @@ test('Concurrent CMS sites remain isolated', async t => {
         files.map(file => readFile(file, 'utf8'))
       )
 
-      t.falsy(
+      t.false(
         contents.some(content => content.includes(site.content)),
         `site ${site.siteNumber} no longer contains deleted content`
       )

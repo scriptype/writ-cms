@@ -267,12 +267,12 @@ test('parseContent parses markdown for MD files', (t) => {
 
   const result = parseContent(node, content)
 
-  t.truthy(
+  t.true(
     result.includes('<h1'),
     'parses markdown to HTML'
   )
 
-  t.truthy(
+  t.true(
     result.includes('<strong>bold text</strong>'),
     'converts markdown formatting'
   )
@@ -291,7 +291,7 @@ test('parseContent parses markdown for TXT files', (t) => {
     'parses TXT content as markdown'
   )
 
-  t.truthy(
+  t.true(
     result.includes('<h2'),
     'converts markdown to HTML'
   )
@@ -304,7 +304,7 @@ test('normalizeEntryName detects index file pattern', (t) => {
 
   const result = normalizeEntryName(fsNode, indexNode)
 
-  t.truthy(
+  t.true(
     result.hasIndex,
     'hasIndex is true when fsNode and indexNode are different'
   )
@@ -324,7 +324,7 @@ test('normalizeEntryName detects single file pattern', (t) => {
 
   const result = normalizeEntryName(fsNode, indexNode)
 
-  t.falsy(
+  t.false(
     result.hasIndex,
     'hasIndex is false when fsNode and indexNode are the same reference'
   )
@@ -396,7 +396,7 @@ test('parseFlatData hardcodes hasIndex to false', (t) => {
 
   const result = parseFlatData(data)
 
-  t.falsy(
+  t.false(
     result.hasIndex,
     'hasIndex is false'
   )
@@ -466,8 +466,9 @@ test('parseFlatData handles empty content field', (t) => {
     'contentRaw is empty string'
   )
 
-  t.truthy(
-    typeof result.content === 'string',
+  t.is(
+    typeof result.content,
+    'string',
     'content is a string'
   )
 
@@ -484,8 +485,9 @@ test('parseFlatData handles missing content field', (t) => {
     'contentRaw defaults to empty string'
   )
 
-  t.truthy(
-    typeof result.content === 'string',
+  t.is(
+    typeof result.content,
+    'string',
     'content is a string'
   )
 
@@ -502,12 +504,12 @@ test('parseFlatData parses markdown content', (t) => {
     'contentRaw preserves original markdown'
   )
 
-  t.truthy(
+  t.true(
     result.content.includes('<h1'),
     'content is parsed to HTML'
   )
 
-  t.truthy(
+  t.true(
     result.content.includes('<strong>bold</strong>'),
     'markdown formatting is converted to HTML'
   )
@@ -548,7 +550,7 @@ test('parseFlatData handles content with front-matter-like syntax', (t) => {
     'does not parse front-matter, treats entire content as markdown'
   )
 
-  t.truthy(
+  t.true(
     result.content.includes('Body text'),
     'front-matter syntax is treated as markdown content'
   )
@@ -570,7 +572,7 @@ test('parseTextEntry delegates to parseFlatData when isFlatData is true', (t) =>
     'returns result from parseFlatData'
   )
 
-  t.falsy(
+  t.false(
     result.hasIndex,
     'hasIndex is false from parseFlatData'
   )
@@ -708,8 +710,9 @@ test('parseTextEntry omits children from fsNode', (t) => {
 
   const result = parseTextEntry(fsNode, indexNode, false)
 
-  t.falsy(
+  t.is(
     result.children,
+    undefined,
     'children property is omitted from result'
   )
 
@@ -731,8 +734,9 @@ test('parseTextEntry handles empty front-matter body', (t) => {
     'contentRaw is empty string when body is missing'
   )
 
-  t.truthy(
-    typeof result.content === 'string',
+  t.is(
+    typeof result.content,
+    'string',
     'content is still a string'
   )
 
@@ -748,7 +752,7 @@ test('parseTextEntry parses content based on file extension', (t) => {
 
   const result = parseTextEntry(fsNode, indexNode, false)
 
-  t.truthy(
+  t.true(
     result.content.includes('<h1'),
     'markdown is parsed to HTML for .md extension'
   )
@@ -783,7 +787,7 @@ test('parseTextEntry detects folder with index file pattern', (t) => {
 
   const result = parseTextEntry(fsNode, indexNode, false)
 
-  t.truthy(
+  t.true(
     result.hasIndex,
     'hasIndex is true for folder with index file'
   )

@@ -51,84 +51,84 @@ test("FileSystemParser.lookBack", t => {
 
 test("FileSystemParser.isTextFile", t => {
   // Text-based file extensions
-  t.truthy(
+  t.true(
     FileSystemParser.isTextFile('.txt'),
     'recognizes .txt as text file'
   )
 
-  t.truthy(
+  t.true(
     FileSystemParser.isTextFile('.md'),
     'recognizes .md as text file'
   )
 
-  t.truthy(
+  t.true(
     FileSystemParser.isTextFile('.markdown'),
     'recognizes .markdown as text file'
   )
 
-  t.truthy(
+  t.true(
     FileSystemParser.isTextFile('.hbs'),
     'recognizes .hbs as text file'
   )
 
-  t.truthy(
+  t.true(
     FileSystemParser.isTextFile('.handlebars'),
     'recognizes .handlebars as text file'
   )
 
-  t.truthy(
+  t.true(
     FileSystemParser.isTextFile('.html'),
     'recognizes .html as text file'
   )
 
-  t.truthy(
+  t.true(
     FileSystemParser.isTextFile('.htm'),
     'recognizes .htm as text file'
   )
 
-  t.truthy(
+  t.true(
     FileSystemParser.isTextFile('.json'),
     'recognizes .json as text file'
   )
 
-  t.truthy(
+  t.true(
     FileSystemParser.isTextFile('.srt'),
     'recognizes .srt as text file'
   )
 
   // Case-insensitive
-  t.truthy(
+  t.true(
     FileSystemParser.isTextFile('.MD'),
     'case-insensitive: recognizes .MD'
   )
 
-  t.truthy(
+  t.true(
     FileSystemParser.isTextFile('.TXT'),
     'case-insensitive: recognizes .TXT'
   )
 
   // Binary files
-  t.falsy(
+  t.false(
     FileSystemParser.isTextFile('.pdf'),
     'does not recognize .pdf as text file'
   )
 
-  t.falsy(
+  t.false(
     FileSystemParser.isTextFile('.jpg'),
     'does not recognize .jpg as text file'
   )
 
-  t.falsy(
+  t.false(
     FileSystemParser.isTextFile('.png'),
     'does not recognize .png as text file'
   )
 
-  t.falsy(
+  t.false(
     FileSystemParser.isTextFile('.zip'),
     'does not recognize .zip as text file'
   )
 
-  t.falsy(
+  t.false(
     FileSystemParser.isTextFile(''),
     'does not recognize empty extension'
   )
@@ -198,27 +198,27 @@ test("FileSystemParser instance - shouldIncludePath", t => {
     IGNORE_PATHS_REG_EXP: /node_modules/
   }, createMockLogger())
 
-  t.truthy(
+  t.true(
     parser.shouldIncludePath('readme.md'),
     'includes regular files'
   )
 
-  t.falsy(
+  t.false(
     parser.shouldIncludePath('_draft.md'),
     'excludes paths starting with underscore'
   )
 
-  t.falsy(
+  t.false(
     parser.shouldIncludePath('.hidden'),
     'excludes paths starting with dot'
   )
 
-  t.falsy(
+  t.false(
     parser.shouldIncludePath('node_modules'),
     'excludes paths matching ignorePattern'
   )
 
-  t.truthy(
+  t.true(
     parser.shouldIncludePath('normalFolder'),
     'includes normal folder names'
   )
@@ -252,7 +252,7 @@ test("FileSystemParser instance - parse with directory structure / parses direct
 
       const result = await parser.parse()
 
-      t.truthy(
+      t.true(
         Array.isArray(result),
         'parse returns array'
       )
@@ -260,17 +260,17 @@ test("FileSystemParser instance - parse with directory structure / parses direct
       // Verify structure contains expected files
       const fileNames = result.map(item => item.name)
 
-      t.truthy(
+      t.true(
         fileNames.includes('readme.md'),
         'contains markdown file'
       )
 
-      t.truthy(
+      t.true(
         fileNames.includes('data.json'),
         'contains json file'
       )
 
-      t.truthy(
+      t.true(
         fileNames.includes('binary.bin'),
         'contains binary file'
       )
@@ -278,12 +278,12 @@ test("FileSystemParser instance - parse with directory structure / parses direct
       // Check for subdirectory
       const subfolder = result.find(item => item.name === 'subfolder')
 
-      t.truthy(
+      t.true(
         Boolean(subfolder),
         'contains subfolder'
       )
 
-      t.truthy(
+      t.true(
         subfolder.children.some(item => item.name === 'nested.txt'),
         'subfolder contains nested.txt'
       )
@@ -316,7 +316,7 @@ test("FileSystemParser instance - parse respects filters / excludes hidden and i
       const result = await parser.parse()
       const fileNames = result.map(item => item.name)
 
-      t.falsy(
+      t.false(
         fileNames.some(name => name.startsWith('_') || name.startsWith('.')),
         'excludes hidden and underscore-prefixed files'
       )
@@ -351,13 +351,14 @@ test("FileSystemParser instance - text file content loading / loads content for 
       const mdFile = result.find(item => item.name === 'article.md')
       const binFile = result.find(item => item.name === 'binary.bin')
 
-      t.truthy(
+      t.true(
         Boolean(mdFile.content),
         'text file contains content property'
       )
 
-      t.falsy(
+      t.is(
         binFile.content,
+        undefined,
         'binary file does not contain content property'
       )
     } finally {

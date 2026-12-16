@@ -35,42 +35,42 @@ test('Theme / Deleting theme folder will result in a fresh theme folder', async 
         atomicFS.readdir(join(rootDirectory, themeDirectory))
       ])
 
-      t.truthy(
+      t.true(
         rootDirectoryContents.includes(exportDirectory),
         'Export directory is created'
       )
 
-      t.truthy(
+      t.true(
         exportDirectoryContents.includes('index.html'),
         'Export directory has index.html'
       )
 
-      t.truthy(
+      t.true(
         exportDirectoryContents.includes('assets'),
         'Export directory has assets'
       )
 
-      t.truthy(
+      t.true(
         rootDirectoryContents.includes(themeDirectory),
         'Theme directory is re-created'
       )
 
-      t.truthy(
+      t.true(
         themeDirectoryContents.includes('templates'),
         'Theme directory has templates'
       )
 
-      t.truthy(
+      t.true(
         themeDirectoryContents.includes('assets'),
         'Theme directory has assets'
       )
 
-      t.truthy(
+      t.true(
         themeDirectoryContents.includes('style.css'),
         'Theme directory has style.css'
       )
 
-      t.truthy(
+      t.true(
         themeDirectoryContents.includes('script.js'),
         'Theme directory has script.js'
       )
@@ -112,42 +112,42 @@ test('Theme / Deleting theme/assets will not re-create theme/assets folder', asy
         atomicFS.readdir(join(rootDirectory, themeDirectory))
       ])
 
-      t.truthy(
+      t.true(
         rootDirectoryContents.includes(exportDirectory),
         'Export directory is created'
       )
 
-      t.truthy(
+      t.true(
         exportDirectoryContents.includes('index.html'),
         'Export directory has index.html'
       )
 
-      t.truthy(
+      t.true(
         exportDirectoryContents.includes('assets'),
         'Export directory has assets'
       )
 
-      t.truthy(
+      t.true(
         rootDirectoryContents.includes(themeDirectory),
         'Theme directory is re-created'
       )
 
-      t.truthy(
+      t.true(
         themeDirectoryContents.includes('templates'),
         'Theme directory has templates'
       )
 
-      t.falsy(
+      t.false(
         themeDirectoryContents.includes('assets'),
         'Theme directory no longer has assets directory'
       )
 
-      t.truthy(
+      t.true(
         themeDirectoryContents.includes('style.css'),
         'Theme directory has style.css'
       )
 
-      t.truthy(
+      t.true(
         themeDirectoryContents.includes('script.js'),
         'Theme directory has script.js'
       )
@@ -190,42 +190,42 @@ test('Theme / Deleting theme/templates means they are gone. No refreshing it.', 
         atomicFS.readdir(join(rootDirectory, themeDirectory))
       ])
 
-      t.truthy(
+      t.true(
         rootDirectoryContents.includes(exportDirectory),
         'Export directory is created'
       )
 
-      t.truthy(
+      t.true(
         exportDirectoryContents.includes('index.html'),
         'Export directory has index.html'
       )
 
-      t.truthy(
+      t.true(
         exportDirectoryContents.includes('assets'),
         'Export directory has assets'
       )
 
-      t.truthy(
+      t.true(
         rootDirectoryContents.includes(themeDirectory),
         'Theme directory is re-created'
       )
 
-      t.falsy(
+      t.false(
         themeDirectoryContents.includes('templates'),
         'Theme directory no longer has templates'
       )
 
-      t.truthy(
+      t.true(
         themeDirectoryContents.includes('assets'),
         'Theme directory has assets directory'
       )
 
-      t.truthy(
+      t.true(
         themeDirectoryContents.includes('style.css'),
         'Theme directory has style.css'
       )
 
-      t.truthy(
+      t.true(
         themeDirectoryContents.includes('script.js'),
         'Theme directory has script.js'
       )
@@ -260,7 +260,7 @@ test('Theme / "refreshTheme: true" will recreate theme folder', async t => {
 
       const themeDirectoryContents = await atomicFS.readdir(join(rootDirectory, themeDirectory))
 
-      t.falsy(
+      t.false(
         themeDirectoryContents.includes(myFile),
         'theme directory is refreshed and myFile is deleted like everything else'
       )
@@ -303,17 +303,17 @@ test('Theme / theme/keep will protect things against "refreshTheme: true"', asyn
         join(rootDirectory, themeDirectory, 'keep')
       )
 
-      t.falsy(
+      t.false(
         themeDirectoryContents.includes(deletedFileName),
         'theme directory is refreshed'
       )
 
-      t.truthy(
+      t.true(
         themeDirectoryContents.includes('keep'),
         'theme directory is refreshed'
       )
 
-      t.truthy(
+      t.true(
         themeKeepDirectoryContents.includes(keptFileName),
         'theme/keep/file is preserved'
       )
@@ -367,7 +367,7 @@ test('Theme / theme/keep will recursively override custom theme paths', async t 
         'custom file from keep is applied'
       )
 
-      t.truthy(
+      t.true(
         fileCountAfter > 1,
         'assets folder contains multiple files'
       )
@@ -472,8 +472,8 @@ test('Theme / when keep has a file where theme has a directory with the same nam
         })
         t.fail('should have thrown an error when file collides with directory')
       } catch (e) {
-        t.truthy(
-          e,
+        t.true(
+          e instanceof Error,
           'error is thrown when file in keep tries to overwrite directory in theme'
         )
       }

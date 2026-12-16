@@ -29,42 +29,42 @@ test("Minimal run / Build in empty directory", async t => {
         atomicFS.readdir(join(rootDirectory, themeDirectory))
       ])
 
-      t.truthy(
+      t.true(
         rootDirectoryContents.includes(exportDirectory),
         'Export directory is created'
       )
 
-      t.truthy(
+      t.true(
         exportDirectoryContents.includes('index.html'),
         'Export directory has index.html'
       )
 
-      t.truthy(
+      t.true(
         exportDirectoryContents.includes('assets'),
         'Export directory has assets'
       )
 
-      t.truthy(
+      t.true(
         rootDirectoryContents.includes(themeDirectory),
         'Theme directory is created'
       )
 
-      t.truthy(
+      t.true(
         themeDirectoryContents.includes('templates'),
         'Theme directory has templates'
       )
 
-      t.truthy(
+      t.true(
         themeDirectoryContents.includes('assets'),
         'Theme directory has assets'
       )
 
-      t.truthy(
+      t.true(
         themeDirectoryContents.includes('style.css'),
         'Theme directory has style.css'
       )
 
-      t.truthy(
+      t.true(
         themeDirectoryContents.includes('script.js'),
         'Theme directory has script.js'
       )
@@ -74,7 +74,7 @@ test("Minimal run / Build in empty directory", async t => {
   })
 
 test("Minimal run / Build with a single txt file", async t => {
-    t.plan(2)
+    t.plan(3)
 
     const testDir = await createUniqueTestDirectory('minimal-run-single-file')
     const rootDirectory = testDir
@@ -102,15 +102,21 @@ test("Minimal run / Build with a single txt file", async t => {
         )
       ])
 
-      t.truthy(
+      t.true(
         exportDirectoryContents.includes('hello.html'),
         'Text file rendered as HTML'
       )
 
-      t.truthy(
-        testFileContent.match(/<h1 id="title">Title<\/h1>/) &&
-        testFileContent.match(/<p>Content here<\/p>/),
-        'Text file is parsed as markdown'
+      t.regex(
+        testFileContent,
+        /<h1 id="title">Title<\/h1>/,
+        'Text file contains the rendered title'
+      )
+
+      t.regex(
+        testFileContent,
+        /<p>Content here<\/p>/,
+        'Text file contains the rendered content'
       )
     } finally {
       await atomicFS.rm(testDir)
@@ -143,7 +149,7 @@ test("Minimal run / Rebuild after deleting a file", async t => {
 
       const exportDirectoryContents = await atomicFS.readdir(join(rootDirectory, exportDirectory))
 
-      t.falsy(
+      t.false(
         exportDirectoryContents.includes('hello.html'),
         'Deleted file wasnt rendered anymore'
       )

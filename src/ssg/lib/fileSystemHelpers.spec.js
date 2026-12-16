@@ -31,8 +31,9 @@ test('readFileContent rejects on missing file', async (t) => {
     await readFileContent('/nonexistent/file.txt')
     t.fail('should have thrown error')
   } catch (error) {
-    t.truthy(
-      error.code === 'ENOENT',
+    t.is(
+      error.code,
+      'ENOENT',
       'throws ENOENT error for missing file'
     )
   }
@@ -143,7 +144,7 @@ test('isDirectory returns true for directory', async (t) => {
 
   const result = await isDirectory(tempDir)
 
-  t.truthy(
+  t.true(
     result,
     'returns true for existing directory'
   )
@@ -159,7 +160,7 @@ test('isDirectory returns false for file', async (t) => {
 
   const result = await isDirectory(filePath)
 
-  t.falsy(
+  t.false(
     result,
     'returns false for file'
   )
@@ -170,7 +171,7 @@ test('isDirectory returns false for file', async (t) => {
 test('isDirectory returns false for nonexistent path', async (t) => {
   const result = await isDirectory('/nonexistent/path')
 
-  t.falsy(
+  t.false(
     result,
     'returns false for missing path'
   )
@@ -186,7 +187,7 @@ test('isDirectory returns false for symlink (lstat does not follow links)', asyn
 
   const result = await isDirectory(symlink)
 
-  t.falsy(
+  t.false(
     result,
     'returns false for symlink (lstat checks link itself, not target)'
   )
@@ -227,13 +228,14 @@ test('atomicReplace replaces existing directory', async (t) => {
   const exists = await fs.stat(path.join(targetPath, 'new.txt'))
   const oldExists = await fs.stat(path.join(targetPath, 'old.txt')).catch(() => null)
 
-  t.truthy(
+  t.true(
     exists.isFile(),
     'new file exists in target'
   )
 
-  t.falsy(
+  t.is(
     oldExists,
+    null,
     'old file was deleted'
   )
 
@@ -259,8 +261,9 @@ test('atomicReplace cleans up temp on build function error', async (t) => {
 
   const targetExists = await fs.stat(targetPath).catch(() => null)
 
-  t.falsy(
+  t.is(
     targetExists,
+    null,
     'target directory not created on failure'
   )
 

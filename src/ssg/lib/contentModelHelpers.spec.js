@@ -11,42 +11,42 @@ const {
 } = require('./contentModelHelpers')
 
 test('templateExtensions', t => {
-  t.truthy(
+  t.true(
     Array.isArray(templateExtensions),
     'is an array'
   )
 
-  t.truthy(
+  t.true(
     templateExtensions.includes('.hbs'),
     'includes .hbs'
   )
 
-  t.truthy(
+  t.true(
     templateExtensions.includes('.handlebars'),
     'includes .handlebars'
   )
 
-  t.truthy(
+  t.true(
     templateExtensions.includes('.md'),
     'includes .md'
   )
 
-  t.truthy(
+  t.true(
     templateExtensions.includes('.markdown'),
     'includes .markdown'
   )
 
-  t.truthy(
+  t.true(
     templateExtensions.includes('.txt'),
     'includes .txt'
   )
 
-  t.truthy(
+  t.true(
     templateExtensions.includes('.text'),
     'includes .text'
   )
 
-  t.truthy(
+  t.true(
     templateExtensions.includes('.html'),
     'includes .html'
   )
@@ -54,42 +54,42 @@ test('templateExtensions', t => {
 })
 
 test('isTemplateFile', t => {
-  t.truthy(
+  t.true(
     isTemplateFile({ extension: '.hbs' }),
     'recognizes .hbs as template'
   )
 
-  t.truthy(
+  t.true(
     isTemplateFile({ extension: '.md' }),
     'recognizes .md as template'
   )
 
-  t.truthy(
+  t.true(
     isTemplateFile({ extension: '.html' }),
     'recognizes .html as template'
   )
 
-  t.truthy(
+  t.true(
     isTemplateFile({ extension: '.HBS' }),
     'case-insensitive: recognizes .HBS'
   )
 
-  t.truthy(
+  t.true(
     isTemplateFile({ extension: '.Markdown' }),
     'case-insensitive: recognizes .Markdown'
   )
 
-  t.falsy(
+  t.false(
     isTemplateFile({ extension: '.pdf' }),
     'does not recognize .pdf as template'
   )
 
-  t.falsy(
+  t.false(
     isTemplateFile({ extension: '.jpg' }),
     'does not recognize .jpg as template'
   )
 
-  t.falsy(
+  t.false(
     isTemplateFile({ extension: '' }),
     'does not recognize empty extension'
   )
@@ -97,37 +97,37 @@ test('isTemplateFile', t => {
 })
 
 test('isDataFile', t => {
-  t.truthy(
+  t.true(
     isDataFile({ extension: '.json' }),
     'recognizes .json as data file'
   )
 
-  t.truthy(
+  t.true(
     isDataFile({ extension: '.JSON' }),
     'case-insensitive: recognizes .JSON'
   )
 
-  t.truthy(
+  t.true(
     isDataFile({ extension: '.Json' }),
     'case-insensitive: recognizes .Json'
   )
 
-  t.falsy(
+  t.false(
     isDataFile({ extension: '.csv' }),
     'does not recognize .csv as data file'
   )
 
-  t.falsy(
+  t.false(
     isDataFile({ extension: '.xml' }),
     'does not recognize .xml as data file'
   )
 
-  t.falsy(
+  t.false(
     isDataFile({ extension: '.txt' }),
     'does not recognize .txt as data file'
   )
 
-  t.falsy(
+  t.false(
     isDataFile({ extension: '' }),
     'does not recognize empty extension'
   )
@@ -449,29 +449,29 @@ test('sort with identical values', t => {
 test('Markdown.parse', t => {
   const headingResult = Markdown.parse('# Hello World')
 
-  t.truthy(
+  t.true(
     headingResult.includes('<h1') &&
     headingResult.includes('Hello World') &&
     headingResult.includes('</h1>'),
     'converts markdown heading to HTML with h1 tags'
   )
 
-  t.truthy(
+  t.true(
     Markdown.parse('**bold text**').includes('<strong>bold text</strong>'),
     'converts markdown bold to HTML'
   )
 
-  t.truthy(
+  t.true(
     Markdown.parse('_italic text_').includes('<em>italic text</em>'),
     'converts markdown italic to HTML'
   )
 
-  t.truthy(
+  t.true(
     Markdown.parse('- item 1\n- item 2').includes('<li>'),
     'converts markdown list to HTML'
   )
 
-  t.truthy(
+  t.true(
     Markdown.parse('').length >= 0,
     'handles empty string'
   )
@@ -483,7 +483,7 @@ test('Markdown.parse removes zero-width characters', t => {
 
   const result = Markdown.parse(zeroWidthText)
 
-  t.falsy(
+  t.false(
     result.includes('\u200B'),
     'removes zero-width space'
   )
@@ -493,21 +493,21 @@ test('Markdown.parse removes zero-width characters', t => {
 test('Markdown.unescapeHandlebarsExpressions', t => {
   const escaped = '{{&gt; partial}}'
 
-  t.truthy(
+  t.true(
     Markdown.unescapeHandlebarsExpressions(escaped).includes('{{>'),
     'unescapes partial greater sign'
   )
 
   const helperEscaped = '{{helper &quot;value&quot; extra}}'
 
-  t.truthy(
+  t.true(
     Markdown.unescapeHandlebarsExpressions(helperEscaped).includes('{{helper "value"'),
     'unescapes helper quote entities'
   )
 
   const partialEscaped = '{{> partial &quot;arg&quot; more}}'
 
-  t.truthy(
+  t.true(
     Markdown.unescapeHandlebarsExpressions(partialEscaped).includes('{{> partial'),
     'unescapes partial quote entities'
   )
